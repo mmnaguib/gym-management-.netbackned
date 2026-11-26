@@ -1,0 +1,364 @@
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\appsettings.Development.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\appsettings.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.staticwebassets.runtime.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.staticwebassets.endpoints.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.exe
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.deps.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.runtimeconfig.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.runtimeconfig.dev.json
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\gym.pdb
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Azure.Core.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Azure.Identity.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Humanizer.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Build.Framework.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.Workspaces.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.Workspaces.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.ExternalAccess.RazorCompiler.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.Workspaces.MSBuild.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Data.SqlClient.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Abstractions.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Design.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.SqlServer.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Extensions.DependencyModel.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.Broker.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.Extensions.Msal.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.NativeInterop.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.OpenApi.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.SqlServer.Server.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Microsoft.VisualStudio.SolutionPersistence.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Mono.TextTemplating.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\Newtonsoft.Json.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.ClientModel.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.CodeDom.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Composition.AttributedModel.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Composition.Convention.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Composition.Hosting.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Composition.Runtime.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Composition.TypedParts.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Configuration.ConfigurationManager.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Memory.Data.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\System.Security.Cryptography.ProtectedData.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.CSharp.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\cs\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\de\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\es\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\fr\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\it\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ja\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ko\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pl\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\ru\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\tr\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win\lib\net9.0\Microsoft.Data.SqlClient.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\linux-x64\native\libmsalruntime.so
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\osx-arm64\native\msalruntime_arm64.dylib
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\osx-x64\native\msalruntime.dylib
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-arm64\native\msalruntime_arm64.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-x64\native\msalruntime.dll
+F:\Gym Managment\gym\gym\bin\Debug\net10.0\runtimes\win-x86\native\msalruntime_x86.dll
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.csproj.AssemblyReference.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.lib.module.js
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.BrowserTools.js
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.BrowserTools.Config.js
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\dotnet-watch\browser-tools-key.public.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\dotnet-watch\browser-tools-key.private.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\rpswa.dswa.cache.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.GeneratedMSBuildEditorConfig.editorconfig
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.AssemblyInfoInputs.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.AssemblyInfo.cs
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.csproj.CoreCompileInputs.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.MvcApplicationPartsAssemblyInfo.cs
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.MvcApplicationPartsAssemblyInfo.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\rjimswa.dswa.cache.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\scopedcss\scopedcss.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\scopedcss\bundle\gym.styles.css
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\compressed\6mxadtiw40-{0}-s9y91u5nkn-s9y91u5nkn.gz
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\compressed\acngc89aub-{0}-b308lreoz4-b308lreoz4.gz
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\compressed\ir1krnr7jm-{0}-lvkpp2i49p-lvkpp2i49p.gz
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\compressed\fgkznt8gai-{0}-scyj3pnqhf-scyj3pnqhf.gz
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\staticwebassets.build.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\staticwebassets.build.json.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\staticwebassets.development.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\swae.build.ex.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.csproj.Up2Date
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.dll
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\refint\gym.dll
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.pdb
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\gym.genruntimeconfig.cache
+F:\Gym Managment\gym\gym\obj\Debug\net10.0\ref\gym.dll
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.csproj.AssemblyReference.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\rpswa.dswa.cache.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.GeneratedMSBuildEditorConfig.editorconfig
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.AssemblyInfoInputs.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.AssemblyInfo.cs
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.csproj.CoreCompileInputs.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.MvcApplicationPartsAssemblyInfo.cs
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.MvcApplicationPartsAssemblyInfo.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.dll
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\refint\gym.dll
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.pdb
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\appsettings.Development.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\appsettings.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.staticwebassets.runtime.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.staticwebassets.endpoints.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.exe
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.deps.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.runtimeconfig.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.runtimeconfig.dev.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\gym.pdb
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Azure.Core.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Azure.Identity.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Humanizer.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Build.Framework.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.Workspaces.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.Workspaces.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.ExternalAccess.RazorCompiler.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.CodeAnalysis.Workspaces.MSBuild.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Data.SqlClient.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Abstractions.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Design.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.SqlServer.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Extensions.DependencyModel.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.Broker.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.Extensions.Msal.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.Identity.Client.NativeInterop.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.OpenApi.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.SqlServer.Server.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Microsoft.VisualStudio.SolutionPersistence.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Mono.TextTemplating.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\Newtonsoft.Json.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.ClientModel.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.CodeDom.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Composition.AttributedModel.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Composition.Convention.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Composition.Hosting.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Composition.Runtime.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Composition.TypedParts.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Configuration.ConfigurationManager.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Memory.Data.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.Security.Cryptography.ProtectedData.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.CSharp.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\cs\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\de\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\es\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\fr\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\it\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ja\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ko\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pl\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\pt-BR\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ru\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\tr\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win\lib\net9.0\Microsoft.Data.SqlClient.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\linux-x64\native\libmsalruntime.so
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\osx-arm64\native\msalruntime_arm64.dylib
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\osx-x64\native\msalruntime.dylib
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-arm64\native\msalruntime_arm64.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-x64\native\msalruntime.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\runtimes\win-x86\native\msalruntime_x86.dll
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\rjimswa.dswa.cache.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\scopedcss\scopedcss.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\scopedcss\bundle\gym.styles.css
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\3m7rg619jh-{0}-tchfgznwy8-tchfgznwy8.gz
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\hqr0cr8d7n-{0}-6s5bokaf1y-6s5bokaf1y.gz
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\24eju50mlf-{0}-v1vy2to33n-v1vy2to33n.gz
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\fgkznt8gai-{0}-ysew0n4kjn-ysew0n4kjn.gz
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.build.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.build.json.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.development.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\swae.build.ex.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.csproj.Up2Date
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.genruntimeconfig.cache
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\ref\gym.dll
