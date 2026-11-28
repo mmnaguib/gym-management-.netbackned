@@ -1,4 +1,4 @@
-using gym.Data;
+﻿using gym.Data;
 using gym.Data.Models;
 using gym.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -120,6 +120,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 app.MapControllers();
+// مؤقت للتشخيص: لو حصل خطأ وقت التشغيل (داتابيز/سيد) نعرضه في المتصفح بدل ما السيرفر يقع بـ 500.30
+Exception? startupError = null;
+try
+{
 using (var scope = app.Services.CreateScope())
 {
     var sp = scope.ServiceProvider;
@@ -142,6 +146,21 @@ using (var scope = app.Services.CreateScope())
         sp.GetRequiredService<UserManager<ApplicationUser>>(),
         sp.GetRequiredService<AppDbContext>(),
         sp.GetRequiredService<IConfiguration>());
+}
+}
+catch (Exception ex)
+{
+    startupError = ex;
+}
+
+if (startupError != null)
+{
+    app.Run(async ctx =>
+    {
+        ctx.Response.StatusCode = 500;
+        ctx.Response.ContentType = "text/plain; charset=utf-8";
+        await ctx.Response.WriteAsync("STARTUP ERROR:\n\n" + startupError);
+    });
 }
 
 app.Run();
