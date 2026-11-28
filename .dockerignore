@@ -1,0 +1,20 @@
+# ملفات البناء من جهاز الويندوز — لو اتنسخت للسيرفر بتبوّظ الـ build
+# (obj/project.assets.json فيه مسارات زي C:\Program Files\DevExpress ...)
+bin/
+obj/
+**/bin/
+**/obj/
+publish/
+out/
+
+# ملفات Visual Studio والجهاز
+.vs/
+*.user
+*.suo
+
+# أسرار وملفات محلية
+appsettings.Production.json
+appsettings.*.local.json
+
+# الصور المرفوعة محليًا
+wwwroot/uploads/
