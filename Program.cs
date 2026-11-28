@@ -105,7 +105,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseCors(c => c.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+// CORS: لو Cors:AllowedOrigins فيها عناوين (زي https://your-app.vercel.app) يبقى مسموح لها بس،
+// ولو فاضية يبقى مفتوح لأي موقع (الـ API بيعتمد على JWT في الهيدر مش كوكيز)
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?.Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o.TrimEnd('/')).ToArray()
+    ?? Array.Empty<string>();
+app.UseCors(c =>
+{
+    if (allowedOrigins.Length > 0) c.WithOrigins(allowedOrigins);
+    else c.AllowAnyOrigin();
+    c.AllowAnyHeader().AllowAnyMethod();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();

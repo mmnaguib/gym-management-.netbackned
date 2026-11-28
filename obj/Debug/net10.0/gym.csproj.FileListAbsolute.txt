@@ -362,3 +362,4 @@ D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.csproj.Up2Date
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.genruntimeconfig.cache
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\ref\gym.dll
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.sourcelink.json

@@ -1,0 +1,13 @@
+# ملفات الإعدادات اللي فيها أسرار (مفتاح JWT، باسورد الأدمن والداتابيز) — ما تترفعش على GitHub
+appsettings.Production.json
+appsettings.*.local.json
+
+# مخرجات البناء والنشر
+bin/
+obj/
+publish/
+*.user
+Properties/PublishProfiles/*.pubxml.user
+
+# الصور اللي بيرفعها المستخدمين (اللوجو وصور الأعضاء)
+wwwroot/uploads/
