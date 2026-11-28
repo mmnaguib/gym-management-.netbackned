@@ -363,3 +363,4 @@ D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.csproj.Up2Date
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.genruntimeconfig.cache
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\ref\gym.dll
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.sourcelink.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\appsettings.Production.json

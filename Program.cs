@@ -123,6 +123,17 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var sp = scope.ServiceProvider;
+
+    // إنشاء/تحديث جداول الداتابيز تلقائي (بيطبّق أي migration لسه ما اتطبقتش)
+    // آمن لو الجداول موجودة: EF بيشوف __EFMigrationsHistory ويطبّق الناقص بس.
+    // تقدر توقفه بـ Database__AutoMigrate=false لو حبيت تطبّق الـ SQL بإيدك.
+    if (app.Configuration.GetValue("Database:AutoMigrate", true))
+    {
+        var db = sp.GetRequiredService<AppDbContext>();
+        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(3));
+        await db.Database.MigrateAsync();
+    }
+
     await DbSeeder.SeedRolesAsync(sp.GetRequiredService<RoleManager<IdentityRole>>());
     await DbSeeder.MigratePermissionKeysAsync(sp.GetRequiredService<AppDbContext>());
     // توحيد التوقيت: تحويل التواريخ القديمة اللي اتسجلت UTC (مرة واحدة)
