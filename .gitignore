@@ -11,3 +11,6 @@ Properties/PublishProfiles/*.pubxml.user
 
 # الصور اللي بيرفعها المستخدمين (اللوجو وصور الأعضاء)
 wwwroot/uploads/
+
+# ملفات الـ log على السيرفر
+logs/*.log
