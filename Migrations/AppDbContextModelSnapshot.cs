@@ -1161,9 +1161,6 @@ namespace gym.Migrations
                     b.Property<int>("TraineeId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("TraineeId1")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CashShiftId");
@@ -1173,8 +1170,6 @@ namespace gym.Migrations
                     b.HasIndex("SubscriptionId");
 
                     b.HasIndex("TraineeId");
-
-                    b.HasIndex("TraineeId1");
 
                     b.ToTable("Payments");
                 });
@@ -1976,14 +1971,10 @@ namespace gym.Migrations
                         .IsRequired();
 
                     b.HasOne("gym.Data.Models.Trainee", "Trainee")
-                        .WithMany()
+                        .WithMany("Payments")
                         .HasForeignKey("TraineeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("gym.Data.Models.Trainee", null)
-                        .WithMany("Payments")
-                        .HasForeignKey("TraineeId1");
 
                     b.Navigation("CashShift");
 

@@ -350,7 +350,6 @@ D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\jsmodules\jsmodules.build.manifes
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\scopedcss\scopedcss.cache
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\scopedcss\bundle\gym.styles.css
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\3m7rg619jh-{0}-tchfgznwy8-tchfgznwy8.gz
-D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\hqr0cr8d7n-{0}-6s5bokaf1y-6s5bokaf1y.gz
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\24eju50mlf-{0}-v1vy2to33n-v1vy2to33n.gz
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\fgkznt8gai-{0}-ysew0n4kjn-ysew0n4kjn.gz
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.build.json
@@ -365,3 +364,5 @@ D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\gym.sourcelink.json
 D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\appsettings.Production.json
 D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\dotnet-tools.json
 D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\web.config
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\hqr0cr8d7n-{0}-6crrn0l38c-6crrn0l38c.gz
+D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

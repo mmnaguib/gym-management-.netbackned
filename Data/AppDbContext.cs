@@ -113,7 +113,7 @@ namespace gym.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Payment>()
-                .HasOne(p => p.Trainee).WithMany().HasForeignKey(p => p.TraineeId)
+                .HasOne(p => p.Trainee).WithMany(t => t.Payments).HasForeignKey(p => p.TraineeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Attendance>()

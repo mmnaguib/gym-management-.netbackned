@@ -120,6 +120,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 app.MapControllers();
+// الصفحة الرئيسية للـ API: بدل 404 لما حد يفتح الرابط من غير /api
+app.MapGet("/", () => Results.Ok(new { name = "Gym API", status = "running", time = DateTime.UtcNow }));
 // مؤقت للتشخيص: لو حصل خطأ وقت التشغيل (داتابيز/سيد) نعرضه في المتصفح بدل ما السيرفر يقع بـ 500.30
 Exception? startupError = null;
 try
