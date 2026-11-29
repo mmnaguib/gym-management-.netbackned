@@ -10,6 +10,12 @@ using System.Text;
 using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
+// أسرار محلية (زي الـ connection string) في appsettings.{Environment}.local.json
+// الملف ده في .gitignore ومش بيترفع مع الـ publish
+builder.Configuration.AddJsonFile(
+    $"appsettings.{builder.Environment.EnvironmentName}.local.json",
+    optional: true, reloadOnChange: true);
+
 var connectionString =
     builder.Configuration.GetConnectionString(
         "DefaultConnection")
@@ -122,7 +128,9 @@ app.UseStaticFiles();
 app.MapControllers();
 // الصفحة الرئيسية للـ API: بدل 404 لما حد يفتح الرابط من غير /api
 app.MapGet("/", () => Results.Ok(new { name = "Gym API", status = "running", time = DateTime.UtcNow }));
-// مؤقت للتشخيص: لو حصل خطأ وقت التشغيل (داتابيز/سيد) نعرضه في المتصفح بدل ما السيرفر يقع بـ 500.30
+// لو حصل خطأ وقت التشغيل (داتابيز/سيد) السيرفر ما يقعش بـ 500.30.
+// التفاصيل بتتكتب في logs/stdout دايمًا، وبتظهر في المتصفح بس في Development
+// أو لو Diagnostics:ShowStartupErrors=true (للتشخيص المؤقت).
 Exception? startupError = null;
 try
 {
@@ -153,15 +161,20 @@ using (var scope = app.Services.CreateScope())
 catch (Exception ex)
 {
     startupError = ex;
+    Console.Error.WriteLine("STARTUP ERROR: " + ex);
 }
 
 if (startupError != null)
 {
+    var showDetails = app.Environment.IsDevelopment()
+        || app.Configuration.GetValue("Diagnostics:ShowStartupErrors", false);
     app.Run(async ctx =>
     {
         ctx.Response.StatusCode = 500;
         ctx.Response.ContentType = "text/plain; charset=utf-8";
-        await ctx.Response.WriteAsync("STARTUP ERROR:\n\n" + startupError);
+        await ctx.Response.WriteAsync(showDetails
+            ? "STARTUP ERROR:\n\n" + startupError
+            : "Server startup failed. Check logs/stdout on the server.");
     });
 }
 

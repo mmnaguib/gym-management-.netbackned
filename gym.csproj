@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="logs\keep.txt" CopyToPublishDirectory="Always" />
+    <!-- ملفات الأسرار المحلية ما تترفعش على السيرفر -->
+    <Content Update="appsettings.*.local.json" CopyToPublishDirectory="Never" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

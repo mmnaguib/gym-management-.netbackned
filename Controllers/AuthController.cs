@@ -21,9 +21,11 @@ namespace gym.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IJwtTokenService _jwtTokenService;
+        private readonly IConfiguration _configuration;
 
-        public AuthController(AppDbContext context, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IJwtTokenService jwtTokenService)
+        public AuthController(AppDbContext context, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IJwtTokenService jwtTokenService, IConfiguration configuration)
         {
+            _configuration = configuration;
             _context = context;
             _userManager = userManager;
             _signInManager = signInManager;
@@ -74,7 +76,8 @@ namespace gym.Controllers
 
             var roles = await _userManager.GetRolesAsync(user);
 
-            var expirationMinutes = 15;
+            // نفس المدة اللي التوكن نفسه بيتعمل بيها في JwtTokenService
+            var expirationMinutes = _configuration.GetValue("Jwt:ExpirationMinutes", 60);
 
             return Ok(new LoginResponseDto
             {

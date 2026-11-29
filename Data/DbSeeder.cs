@@ -133,6 +133,28 @@ IF COL_LENGTH('{table}', '{column}') IS NOT NULL
                     $"Failed to create admin:{Environment.NewLine}{errors}");
             }
         }
+        else if (configuration.GetValue("SeedAdmin:ResetPassword", false))
+        {
+            // استرجاع حساب الأدمن: بيرجّع الباسورد للي في الإعدادات ويفك القفل ويفعّل الحساب.
+            // شغّله مرة واحدة بـ SeedAdmin:ResetPassword=true وبعد ما تدخل رجّعه false.
+            var resetToken = await userManager.GeneratePasswordResetTokenAsync(admin);
+            var resetResult = await userManager.ResetPasswordAsync(admin, resetToken, password);
+            if (!resetResult.Succeeded)
+            {
+                var errors = string.Join(Environment.NewLine,
+                    resetResult.Errors.Select(e => $"{e.Code}: {e.Description}"));
+                throw new InvalidOperationException(
+                    $"Failed to reset admin password:{Environment.NewLine}{errors}");
+            }
+
+            await userManager.SetLockoutEndDateAsync(admin, null);
+            await userManager.ResetAccessFailedCountAsync(admin);
+            if (!admin.IsActive)
+            {
+                admin.IsActive = true;
+                await userManager.UpdateAsync(admin);
+            }
+        }
 
         // 2) الدور
         if (!await userManager.IsInRoleAsync(admin, AppRoles.Staff))
