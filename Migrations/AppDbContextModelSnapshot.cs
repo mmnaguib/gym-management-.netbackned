@@ -46,7 +46,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("BodyMeasurements");
+                    b.ToTable("BodyMeasurements", (string)null);
                 });
 
             modelBuilder.Entity("CompletedExercise", b =>
@@ -68,7 +68,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CompletedExercises");
+                    b.ToTable("CompletedExercises", (string)null);
                 });
 
             modelBuilder.Entity("Exercise", b =>
@@ -105,7 +105,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Exercises");
+                    b.ToTable("Exercises", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -267,7 +267,7 @@ namespace gym.Migrations
 
                     b.HasIndex("NutritionPlanId");
 
-                    b.ToTable("NutritionMeals");
+                    b.ToTable("NutritionMeals", (string)null);
                 });
 
             modelBuilder.Entity("NutritionPlan", b =>
@@ -306,7 +306,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("NutritionPlans");
+                    b.ToTable("NutritionPlans", (string)null);
                 });
 
             modelBuilder.Entity("StaffProfile", b =>
@@ -352,7 +352,7 @@ namespace gym.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Staffs");
+                    b.ToTable("Staffs", (string)null);
                 });
 
             modelBuilder.Entity("TraineeIntake", b =>
@@ -409,7 +409,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("TraineeIntakes");
+                    b.ToTable("TraineeIntakes", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlan", b =>
@@ -439,7 +439,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("TrainingPlans");
+                    b.ToTable("TrainingPlans", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlanDay", b =>
@@ -464,7 +464,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TrainingPlanId");
 
-                    b.ToTable("TrainingPlanDays");
+                    b.ToTable("TrainingPlanDays", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlanExercise", b =>
@@ -498,7 +498,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TrainingPlanDayId");
 
-                    b.ToTable("TrainingPlanExercises");
+                    b.ToTable("TrainingPlanExercises", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlanTemplate", b =>
@@ -518,7 +518,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TrainingPlanTemplates");
+                    b.ToTable("TrainingPlanTemplates", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlanTemplateDay", b =>
@@ -543,7 +543,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TrainingPlanTemplateId");
 
-                    b.ToTable("TrainingPlanTemplateDays");
+                    b.ToTable("TrainingPlanTemplateDays", (string)null);
                 });
 
             modelBuilder.Entity("TrainingPlanTemplateExercise", b =>
@@ -577,7 +577,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TrainingPlanTemplateDayId");
 
-                    b.ToTable("TrainingPlanTemplateExercises");
+                    b.ToTable("TrainingPlanTemplateExercises", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.ApplicationUser", b =>
@@ -688,7 +688,7 @@ namespace gym.Migrations
                     b.HasIndex("TraineeId", "CheckInTime")
                         .IsUnique();
 
-                    b.ToTable("Attendance");
+                    b.ToTable("Attendance", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.AuditLog", b =>
@@ -715,7 +715,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.CashMovement", b =>
@@ -753,7 +753,7 @@ namespace gym.Migrations
 
                     b.HasIndex("CashShiftId");
 
-                    b.ToTable("CashMovements");
+                    b.ToTable("CashMovements", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.CashShift", b =>
@@ -811,7 +811,7 @@ namespace gym.Migrations
 
                     b.HasIndex("StaffUserId", "ClosedAt");
 
-                    b.ToTable("CashShifts");
+                    b.ToTable("CashShifts", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.ChatMessage", b =>
@@ -851,7 +851,7 @@ namespace gym.Migrations
 
                     b.HasIndex("ConversationId");
 
-                    b.ToTable("ChatMessages");
+                    b.ToTable("ChatMessages", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Conversation", b =>
@@ -885,7 +885,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("Conversations");
+                    b.ToTable("Conversations", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.EmployeeSalaryAdjustment", b =>
@@ -921,7 +921,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("EmployeeSalaryAdjustments");
+                    b.ToTable("EmployeeSalaryAdjustments", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Expense", b =>
@@ -970,7 +970,7 @@ namespace gym.Migrations
 
                     b.HasIndex("Date");
 
-                    b.ToTable("Expenses");
+                    b.ToTable("Expenses", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.GymScheduleSlot", b =>
@@ -995,7 +995,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("GymScheduleSlots");
+                    b.ToTable("GymScheduleSlots", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Lead", b =>
@@ -1065,7 +1065,7 @@ namespace gym.Migrations
 
                     b.HasIndex("Status", "NextFollowUp");
 
-                    b.ToTable("Leads");
+                    b.ToTable("Leads", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.LeadActivity", b =>
@@ -1100,7 +1100,7 @@ namespace gym.Migrations
 
                     b.HasIndex("LeadId");
 
-                    b.ToTable("LeadActivities");
+                    b.ToTable("LeadActivities", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Machine", b =>
@@ -1131,7 +1131,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Machines");
+                    b.ToTable("Machines", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.MachineMaintenanceLog", b =>
@@ -1158,7 +1158,7 @@ namespace gym.Migrations
 
                     b.HasIndex("MachineId");
 
-                    b.ToTable("MachineMaintenanceLogs");
+                    b.ToTable("MachineMaintenanceLogs", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.MemberFollowUp", b =>
@@ -1197,7 +1197,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId", "Date");
 
-                    b.ToTable("MemberFollowUps");
+                    b.ToTable("MemberFollowUps", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Parent", b =>
@@ -1231,7 +1231,7 @@ namespace gym.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Parents");
+                    b.ToTable("Parents", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Payment", b =>
@@ -1285,7 +1285,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.PaymentRequest", b =>
@@ -1324,7 +1324,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("PaymentRequests");
+                    b.ToTable("PaymentRequests", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Plan", b =>
@@ -1368,7 +1368,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plans");
+                    b.ToTable("Plans", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.PlanOffer", b =>
@@ -1419,7 +1419,7 @@ namespace gym.Migrations
 
                     b.HasIndex("StartDate", "EndDate");
 
-                    b.ToTable("PlanOffers");
+                    b.ToTable("PlanOffers", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Product", b =>
@@ -1452,7 +1452,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.ProductSale", b =>
@@ -1493,7 +1493,7 @@ namespace gym.Migrations
 
                     b.HasIndex("Date");
 
-                    b.ToTable("ProductSales");
+                    b.ToTable("ProductSales", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.ProductSaleItem", b =>
@@ -1530,7 +1530,7 @@ namespace gym.Migrations
 
                     b.HasIndex("ProductSaleId");
 
-                    b.ToTable("ProductSaleItem");
+                    b.ToTable("ProductSaleItem", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Refund", b =>
@@ -1588,7 +1588,7 @@ namespace gym.Migrations
 
                     b.HasIndex("ProductSaleId");
 
-                    b.ToTable("Refunds");
+                    b.ToTable("Refunds", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.RefundItem", b =>
@@ -1628,7 +1628,7 @@ namespace gym.Migrations
 
                     b.HasIndex("RefundId");
 
-                    b.ToTable("RefundItems");
+                    b.ToTable("RefundItems", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.SalaryPayment", b =>
@@ -1666,7 +1666,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SalaryPayments");
+                    b.ToTable("SalaryPayments", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Setting", b =>
@@ -1690,7 +1690,7 @@ namespace gym.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
-                    b.ToTable("Settings");
+                    b.ToTable("Settings", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.StaffTypePermission", b =>
@@ -1715,7 +1715,7 @@ namespace gym.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("StaffTypePermissions");
+                    b.ToTable("StaffTypePermissions", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Subscription", b =>
@@ -1763,7 +1763,7 @@ namespace gym.Migrations
 
                     b.HasIndex("TraineeId");
 
-                    b.ToTable("Subscriptions");
+                    b.ToTable("Subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.SubscriptionFreeze", b =>
@@ -1808,7 +1808,7 @@ namespace gym.Migrations
 
                     b.HasIndex("SubscriptionId", "StartDate");
 
-                    b.ToTable("SubscriptionFreezes");
+                    b.ToTable("SubscriptionFreezes", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.SubscriptionPlanChange", b =>
@@ -1869,7 +1869,7 @@ namespace gym.Migrations
 
                     b.HasIndex("SubscriptionId");
 
-                    b.ToTable("SubscriptionPlanChanges");
+                    b.ToTable("SubscriptionPlanChanges", (string)null);
                 });
 
             modelBuilder.Entity("gym.Data.Models.Trainee", b =>
@@ -1942,7 +1942,7 @@ namespace gym.Migrations
                         .IsUnique()
                         .HasFilter("[UserId] IS NOT NULL");
 
-                    b.ToTable("Trainees");
+                    b.ToTable("Trainees", (string)null);
                 });
 
             modelBuilder.Entity("BodyMeasurement", b =>
