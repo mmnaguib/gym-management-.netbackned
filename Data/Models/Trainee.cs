@@ -14,7 +14,6 @@ namespace gym.Data.Models
         public string FullName => $"{FirstName} {LastName}";
         public string? Phone { get; set; }
             public string? CardNumber { get; set; }
-        // صورة العضو (بتظهر وقت تسجيل الحضور عشان الموظف يتأكد إنه هو)
         public string? PhotoUrl { get; set; }
             public DateOnly BirthDate { get; set; }
             public int? ParentId { get; set; }

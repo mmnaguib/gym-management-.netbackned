@@ -22,7 +22,7 @@ namespace gym.Controllers
         }
         [HttpGet]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Machines)]
         public async Task<IActionResult> GetMachines()
         {
             var machines = _context.Machines.AsNoTracking().ToList();
@@ -32,7 +32,7 @@ namespace gym.Controllers
 
         [HttpPost]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Machines)]
         public async Task<IActionResult> createMachine(MachineDto dto)
         {
             var machine = new Data.Models.Machine
@@ -49,7 +49,7 @@ namespace gym.Controllers
         }
         [HttpPut ("{id}")]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Machines)]
         public async Task<IActionResult> updateMachine(int id,MachineDto dto)
         {
             var machine = await _context.Machines.FindAsync(id);
@@ -66,7 +66,7 @@ namespace gym.Controllers
 
         [HttpPost("{id}/maintain")]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Machines)]
         public async Task<IActionResult> MakeMaintenance(int id, [FromBody] MachineMaintenanceLogDto dto)
         {
             var machine = await _context.Machines.FindAsync(id);
@@ -89,7 +89,7 @@ namespace gym.Controllers
                 Category = "أجهزة ومعدات",
                 Amount = log.Cost,
                 Notes = $"صيانة جهاز {machine.Name}",
-                StaffName = User.FindFirst("fullName")?.Value,
+                StaffName = User.StaffName(),
                 MaintenanceLogId = log.Id,
             };
             _context.Add(expense);

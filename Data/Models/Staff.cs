@@ -21,6 +21,5 @@ public class StaffProfile
     public StaffType Type { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = AppClock.Now;
-
     public decimal BasicSalary { get; set; }
 }

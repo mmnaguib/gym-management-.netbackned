@@ -1,5 +1,6 @@
 ﻿using gym.Data;
 using gym.Data.Models;
+using gym.Eums;
 using gym.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -10,12 +11,13 @@ using System.Text;
 using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
-// أسرار محلية (زي الـ connection string) في appsettings.{Environment}.local.json
-// الملف ده في .gitignore ومش بيترفع مع الـ publish
 builder.Configuration.AddJsonFile(
     $"appsettings.{builder.Environment.EnvironmentName}.local.json",
     optional: true, reloadOnChange: true);
+builder.Services.Configure<WhatsAppOptions>(
+    builder.Configuration.GetSection("WhatsApp"));
 
+builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>(c => c.Timeout = TimeSpan.FromSeconds(15));
 var connectionString =
     builder.Configuration.GetConnectionString(
         "DefaultConnection")
@@ -35,7 +37,9 @@ var jwtAudience = builder.Configuration["Jwt:Audience"]
         "JWT audience is missing.");
 
 builder.Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(connectionString));
+    options => options.UseSqlServer(connectionString)
+        // فرق بسيط بين الموديل والـ snapshot ما يوقفش تطبيق الـ migrations (بيتكتب تحذير بس)
+        .ConfigureWarnings(w => w.Log(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -92,10 +96,30 @@ builder.Services
                 NameClaimType = "name",
                 RoleClaimType = "role"
             };
+
+        // التوكن بيتقري من الكوكي HttpOnly (gym_auth) لو مفيش Authorization header.
+        // لازم الطلب يكون جاي من الواجهة (هيدر X-Requested-With) — حماية إضافية ضد CSRF.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                if (string.IsNullOrEmpty(ctx.Token)
+                    && !ctx.Request.Headers.ContainsKey("Authorization")
+                    && ctx.Request.Cookies.TryGetValue(gym.Controllers.AuthController.CookieName, out var cookie)
+                    && !string.IsNullOrEmpty(cookie)
+                    && ctx.Request.Headers["X-Requested-With"] == "gym-web")
+                {
+                    ctx.Token = cookie;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+// سجل العمليات: أي عملية بتغيّر داتا ونجحت بتتسجل تلقائي
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(o => o.Filters.Add<AuditActionFilter>());
 // قفل الورديات تلقائي حسب الإعدادات
 builder.Services.AddHostedService<ShiftAutoCloseService>();
 
@@ -118,9 +142,13 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
     ?? Array.Empty<string>();
 app.UseCors(c =>
 {
-    if (allowedOrigins.Length > 0) c.WithOrigins(allowedOrigins);
+    // الواجهة بتكلم الـ API من نفس الدومين (proxy) فالكوكي مش محتاج CORS.
+    // لو الواجهة بتكلم الـ API مباشرة من دومين تاني: حط الدومين في Cors:AllowedOrigins
+    // (لازم دومينات محددة عشان الكوكي يتبعت — AllowCredentials مينفعش مع أي دومين)
+    if (allowedOrigins.Length > 0) c.WithOrigins(allowedOrigins).AllowCredentials();
     else c.AllowAnyOrigin();
-    c.AllowAnyHeader().AllowAnyMethod();
+    c.AllowAnyHeader().AllowAnyMethod()
+     .WithExposedHeaders("Content-Disposition"); // اسم ملف الإكسيل في التصدير
 });
 app.UseAuthentication();
 app.UseAuthorization();
@@ -145,13 +173,30 @@ using (var scope = app.Services.CreateScope())
     {
         var db = sp.GetRequiredService<AppDbContext>();
         db.Database.SetCommandTimeout(TimeSpan.FromMinutes(3));
-        await db.Database.MigrateAsync();
+        try
+        {
+            await db.Database.MigrateAsync();
+        }
+        catch (Exception migrateEx)
+        {
+            // ما نقعش هنا — SchemaGuard تحت بيكمّل الجداول/الأعمدة الناقصة
+            Console.Error.WriteLine("MIGRATE WARNING: " + migrateEx.Message);
+        }
+    }
+
+    // ضمان إن جداول وأعمدة آخر تحديثات موجودة (حتى لو Migrate ما طبقهاش لأي سبب)
+    {
+        var db = sp.GetRequiredService<AppDbContext>();
+        var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("SchemaGuard");
+        await SchemaGuard.EnsureAsync(db, logger);
     }
 
     await DbSeeder.SeedRolesAsync(sp.GetRequiredService<RoleManager<IdentityRole>>());
     await DbSeeder.MigratePermissionKeysAsync(sp.GetRequiredService<AppDbContext>());
     // توحيد التوقيت: تحويل التواريخ القديمة اللي اتسجلت UTC (مرة واحدة)
     await DbSeeder.ConvertUtcTimestampsToLocalAsync(sp.GetRequiredService<AppDbContext>());
+    // توحيد اسم الموظف في السجلات القديمة (مرة واحدة)
+    await DbSeeder.UnifyStaffNamesAsync(sp.GetRequiredService<AppDbContext>());
     await DbSeeder.SeedAdminAsync(
         sp.GetRequiredService<UserManager<ApplicationUser>>(),
         sp.GetRequiredService<AppDbContext>(),

@@ -20,7 +20,7 @@ namespace gym.Controllers
     {
         protected readonly AppDbContext _context;
         private string CurrentStaffName =>
-            User.FindFirst("fullName")?.Value is { Length: > 0 } full ? full : User.Identity?.Name ?? "";
+            User.StaffName();
         public PaymentsController(AppDbContext context)
         {
             _context = context;
@@ -156,7 +156,7 @@ namespace gym.Controllers
                 SubscriptionId = subscription.Id,
                 Amount = dto.Amount,
                 PaymentMethod = dto.PaymentMethod,
-                Notes = dto.Notes,
+                Notes = dto.Notes?.Trim() ?? "",
                 StaffName = CurrentStaffName,               // من التوكن (الاسم الكامل زي باقي الشاشات)
                 RemainingBalance = remainingBefore - dto.Amount,
                 CashShiftId = shiftId
@@ -164,6 +164,8 @@ namespace gym.Controllers
 
             await _context.Payments.AddAsync(payment);
             await _context.SaveChangesAsync();
+            await AuditLogger.Log(_context, CurrentStaffName, "تسجيل دفعة",
+                $"اشتراك #{subscription.Id} — {payment.Amount:0.##} ج.م ({RevenueQueries.MethodLabel(payment.PaymentMethod)}) — متبقي {payment.RemainingBalance:0.##}");
 
             return Ok(new
             {
@@ -178,6 +180,137 @@ namespace gym.Controllers
                 payment.RemainingBalance
             });
         }
+        // ===================== إيصال الاستلام =====================
+
+        private async Task<object> GymInfoAsync()
+        {
+            var keys = new[] { SettingKeys.GymName, SettingKeys.GymAddress, SettingKeys.GymPhone, SettingKeys.GymLogo };
+            var st = await _context.Settings.AsNoTracking()
+                .Where(x => keys.Contains(x.Key))
+                .ToDictionaryAsync(x => x.Key, x => x.Value);
+            return new
+            {
+                Name = st.GetValueOrDefault(SettingKeys.GymName) ?? "",
+                Address = st.GetValueOrDefault(SettingKeys.GymAddress) ?? "",
+                Phone = st.GetValueOrDefault(SettingKeys.GymPhone) ?? "",
+                Logo = st.GetValueOrDefault(SettingKeys.GymLogo) ?? ""
+            };
+        }
+
+        // GET api/Payments/5/receipt — بيانات إيصال استلام دفعة اشتراك (للطباعة)
+        [HttpGet("{id:int}/receipt")]
+        [RequireModule(PermissionModules.Payments, PermissionModules.Trainees, PermissionModules.NewTrainee, PermissionModules.Plans)]
+        public async Task<IActionResult> GetReceipt(int id)
+        {
+            var p = await _context.Payments.AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.Date,
+                    x.Amount,
+                    x.RefundedAmount,
+                    x.PaymentMethod,
+                    x.StaffName,
+                    x.Notes,
+                    x.SubscriptionId,
+                    TraineeId = x.TraineeId,
+                    TraineeName = x.Trainee.FirstName + " " + x.Trainee.LastName,
+                    x.Trainee.Phone,
+                    x.Trainee.CardNumber,
+                    PlanName = x.Subscription.Plan.Name,
+                    PlanPrice = x.Subscription.Plan.Price,
+                    x.Subscription.StartDate,
+                    x.Subscription.EndDate,
+                    SubscriptionPrice = x.Subscription.Price,
+                    x.Subscription.DiscountAmount,
+                    OfferName = x.Subscription.Offer != null ? x.Subscription.Offer.Name : null
+                })
+                .FirstOrDefaultAsync();
+            if (p == null) return NotFound(new { message = "الدفعة غير موجودة" });
+
+            // المدفوع لحد الدفعة دي (شامل) والمتبقي بعدها
+            var paidUpTo = await _context.Payments
+                .Where(x => x.SubscriptionId == p.SubscriptionId && x.Id <= p.Id)
+                .SumAsync(x => (decimal?)(x.Amount - x.RefundedAmount)) ?? 0;
+            var paidTotal = await _context.Payments
+                .Where(x => x.SubscriptionId == p.SubscriptionId)
+                .SumAsync(x => (decimal?)(x.Amount - x.RefundedAmount)) ?? 0;
+
+            return Ok(new
+            {
+                Kind = "Payment",
+                ReceiptNo = $"P-{p.Id:D6}",
+                p.Id,
+                p.Date,
+                p.Amount,
+                p.RefundedAmount,
+                p.PaymentMethod,
+                MethodLabel = RevenueQueries.MethodLabel(p.PaymentMethod),
+                p.StaffName,
+                p.Notes,
+                Trainee = new { Id = p.TraineeId, Name = p.TraineeName, p.Phone, p.CardNumber },
+                Subscription = new
+                {
+                    Id = p.SubscriptionId,
+                    p.PlanName,
+                    p.PlanPrice,
+                    p.StartDate,
+                    p.EndDate,
+                    Price = p.SubscriptionPrice,
+                    Discount = p.DiscountAmount,
+                    p.OfferName
+                },
+                PaidUpToThis = paidUpTo,
+                RemainingAfter = Math.Max(0, p.SubscriptionPrice - paidUpTo),
+                RemainingNow = Math.Max(0, p.SubscriptionPrice - paidTotal),
+                Gym = await GymInfoAsync()
+            });
+        }
+
+        // GET api/Payments/sale/5/receipt — إيصال بيع منتجات
+        [HttpGet("sale/{id:int}/receipt")]
+        [RequireModule(PermissionModules.Products, PermissionModules.Payments)]
+        public async Task<IActionResult> GetSaleReceipt(int id)
+        {
+            var sale = await _context.ProductSales.AsNoTracking()
+                .Where(s => s.Id == id)
+                .Select(s => new
+                {
+                    s.Id,
+                    s.Date,
+                    s.TotalAmount,
+                    s.PaymentMethod,
+                    s.StaffName,
+                    s.Notes,
+                    Items = s.Items.Select(i => new
+                    {
+                        i.Product.Name,
+                        i.Quantity,
+                        i.RefundedQuantity,
+                        UnitPrice = i.UnitPriceAtSale,
+                        Total = i.UnitPriceAtSale * i.Quantity
+                    }).ToList()
+                })
+                .FirstOrDefaultAsync();
+            if (sale == null) return NotFound(new { message = "العملية غير موجودة" });
+
+            return Ok(new
+            {
+                Kind = "Sale",
+                ReceiptNo = $"S-{sale.Id:D6}",
+                sale.Id,
+                sale.Date,
+                Amount = sale.TotalAmount,
+                sale.PaymentMethod,
+                MethodLabel = RevenueQueries.MethodLabel(sale.PaymentMethod),
+                sale.StaffName,
+                sale.Notes,
+                sale.Items,
+                Gym = await GymInfoAsync()
+            });
+        }
+
         // المتأخرات بتظهر في المدفوعات وفي تبويب المتأخرات في التقارير
         [HttpGet("arrears")]
         [RequireModule(PermissionModules.Payments, PermissionModules.Reports)]

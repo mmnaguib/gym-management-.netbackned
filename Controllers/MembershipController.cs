@@ -22,7 +22,7 @@ namespace gym.Controllers
         public MembershipController(AppDbContext context) => _context = context;
 
         private string Name =>
-            User.FindFirst("fullName")?.Value is { Length: > 0 } full ? full : User.Identity?.Name ?? "";
+            User.StaffName();
 
         private bool IsManager =>
             User.GetModulePermission(PermissionModules.StaffPermissions) == ModulePermissions.Allowed;
@@ -179,7 +179,7 @@ namespace gym.Controllers
                 {
                     message = allowed == 0
                         ? "الباقة دي مفيهاش تجميد — محتاج موافقة المدير"
-                        : $"المسموح {allowed} يوم تجميد، اتبقى {Math.Max(0, allowed - used)} — الزيادة محتاجة مدير"
+                        : $"المسموح {ArabicText.Count(allowed, ArabicText.Days)} تجميد، اتبقى {Math.Max(0, allowed - used)} — الزيادة محتاجة مدير"
                 });
 
             var freeze = new SubscriptionFreeze
@@ -199,7 +199,7 @@ namespace gym.Controllers
             await _context.SaveChangesAsync();
 
             await AuditLogger.Log(_context, Name, "تجميد اشتراك",
-                $"{sub.Trainee.FirstName} {sub.Trainee.LastName} — {dto.Days} يوم من {start:yyyy-MM-dd} — النهاية {oldEnd:yyyy-MM-dd}→{sub.EndDate:yyyy-MM-dd} — {freeze.Reason}{(exceeds ? " (تخطى المسموح بموافقة مدير)" : "")}");
+                $"{sub.Trainee.FirstName} {sub.Trainee.LastName} — {ArabicText.Count(dto.Days, ArabicText.Days)} من {start:yyyy-MM-dd} — النهاية {oldEnd:yyyy-MM-dd}→{sub.EndDate:yyyy-MM-dd} — {freeze.Reason}{(exceeds ? " (تخطى المسموح بموافقة مدير)" : "")}");
 
             return Ok(new { message = $"تم التجميد — الاشتراك بقى ينتهي {sub.EndDate:yyyy-MM-dd}", freeze = FreezeDto(freeze, today), sub.EndDate });
         }
@@ -233,11 +233,11 @@ namespace gym.Controllers
             await _context.SaveChangesAsync();
 
             await AuditLogger.Log(_context, Name, usedDays == 0 ? "إلغاء تجميد" : "إنهاء تجميد بدري",
-                $"{sub.Trainee.FirstName} {sub.Trainee.LastName} — اتستخدم {usedDays} يوم ورجع {unused} — النهاية {oldEnd:yyyy-MM-dd}→{sub.EndDate:yyyy-MM-dd}");
+                $"{sub.Trainee.FirstName} {sub.Trainee.LastName} — اتستخدم {ArabicText.Count(usedDays, ArabicText.Days)} ورجع {ArabicText.Count(unused, ArabicText.Days)} — النهاية {oldEnd:yyyy-MM-dd}→{sub.EndDate:yyyy-MM-dd}");
 
             return Ok(new
             {
-                message = usedDays == 0 ? "تم إلغاء التجميد" : $"تم إنهاء التجميد — اتحسب {usedDays} يوم",
+                message = usedDays == 0 ? "تم إلغاء التجميد" : $"تم إنهاء التجميد — اتحسب {ArabicText.Count(usedDays, ArabicText.Days)}",
                 sub.EndDate
             });
         }
@@ -247,6 +247,7 @@ namespace gym.Controllers
         // GET api/Membership/at-risk?days=7
         // أعضاء اشتراكهم شغال (ومش متجمد) ومجوش من {days} يوم أو أكتر — أو ما جوش خالص من ساعة ما اشتركوا
         [HttpGet("at-risk")]
+        [RequireModule(PermissionModules.FollowUps)]
         public async Task<IActionResult> GetAtRisk([FromQuery] int? days = null)
         {
             var settings = await LoadSettingsAsync();
@@ -281,10 +282,15 @@ namespace gym.Controllers
                 })
                 .ToListAsync();
 
+            // أيام الإجازة (الأسبوعية والرسمية) مش بتتحسب غياب
+            var calendar = await GymCalendar.LoadAsync(_context);
+
             var result = rows
                 .Select(r =>
                 {
                     var since = r.LastAttendance.HasValue ? DateOnly.FromDateTime(r.LastAttendance.Value) : r.StartDate;
+                    // أيام الشغل من بعد آخر حضور (أو من بداية الاشتراك لو ما جاش خالص) لحد النهاردة
+                    var countFrom = since.AddDays(1);
                     return new
                     {
                         r.TraineeId,
@@ -297,7 +303,7 @@ namespace gym.Controllers
                         DaysLeft = r.EndDate.DayNumber - today.DayNumber,
                         r.LastAttendance,
                         NeverAttended = !r.LastAttendance.HasValue,
-                        DaysAbsent = today.DayNumber - since.DayNumber,
+                        DaysAbsent = countFrom > today ? 0 : calendar.OpenDays(countFrom, today),
                         r.LastFollowUp,
                         DaysSinceFollowUp = r.LastFollowUp == null ? (int?)null
                             : today.DayNumber - DateOnly.FromDateTime(r.LastFollowUp.Date).DayNumber,
@@ -326,6 +332,7 @@ namespace gym.Controllers
 
         // POST api/Membership/follow-ups — تسجيل إننا كلمنا العضو
         [HttpPost("follow-ups")]
+        [RequireModule(PermissionModules.FollowUps, PermissionModules.Trainees)]
         public async Task<IActionResult> AddFollowUp([FromBody] FollowUpDto dto)
         {
             if (!FollowUpReasons.All.Contains(dto.Reason)) return BadRequest(new { message = "سبب غير معروف" });
@@ -349,6 +356,7 @@ namespace gym.Controllers
 
         // GET api/Membership/follow-ups/{traineeId} — سجل المتابعة لعضو
         [HttpGet("follow-ups/{traineeId:int}")]
+        [RequireModule(PermissionModules.FollowUps, PermissionModules.Trainees)]
         public async Task<IActionResult> GetFollowUps(int traineeId) =>
             Ok(await _context.MemberFollowUps.AsNoTracking()
                 .Where(f => f.TraineeId == traineeId)

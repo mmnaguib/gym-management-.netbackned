@@ -125,12 +125,8 @@ namespace gym.Services
                 .Where(p => p.StaffType == staffType)
                 .ToDictionaryAsync(p => p.PermissionKey, p => p.Value);
 
-            foreach (var key in PermissionDomains.AllowedValues.Keys)
-                result[key] = rows.TryGetValue(key, out var v)
-                    ? v
-                    : (key == "Dashboard" ? "Allowed" : "Denied");
-
-            return result;
+            // الموديولات الجديدة اللي ما اتحفظتش بتورث من الموديول القديم اللي كان بيغطيها
+            return PermissionDomains.Effective(rows);
         }
     }
 }

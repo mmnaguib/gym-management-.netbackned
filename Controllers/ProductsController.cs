@@ -8,14 +8,14 @@ using Microsoft.EntityFrameworkCore;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = AppRoles.Staff)]
-[RequireModule(PermissionModules.StaffPermissions)]
+[RequireModule(PermissionModules.Products, FullAccess = true)]
 public class ProductsController : ControllerBase
 {
     private readonly AppDbContext _context;
     public ProductsController(AppDbContext context) => _context = context;
 
     private string CurrentStaffName =>
-        User.FindFirst("fullName")?.Value is { Length: > 0 } full ? full : User.Identity?.Name ?? "";
+        User.StaffName();
 
     private static string? Validate(Product dto)
     {
@@ -27,7 +27,7 @@ public class ProductsController : ControllerBase
 
     // العرض والبيع متاحين كمان لموظف الخزنة (صلاحية المدفوعات)، الإضافة والتعديل للإدارة بس
     [HttpGet]
-    [RequireModule(PermissionModules.Payments, PermissionModules.StaffPermissions)]
+    [RequireModule(PermissionModules.Products)]
     public async Task<IActionResult> GetAll() =>
         Ok(await _context.Products.OrderBy(p => p.Name).ToListAsync());
 
@@ -77,7 +77,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost("sell")]
-    [RequireModule(PermissionModules.Payments, PermissionModules.StaffPermissions)]
+    [RequireModule(PermissionModules.Products)]
     public async Task<IActionResult> Sell([FromBody] SellDto dto)
     {
         if (dto.Items == null || dto.Items.Count == 0)
@@ -147,7 +147,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("sales")]
-    [RequireModule(PermissionModules.Payments, PermissionModules.StaffPermissions)]
+    [RequireModule(PermissionModules.Products)]
     public async Task<IActionResult> GetSales([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
         var q = _context.ProductSales.Include(s => s.Items).ThenInclude(i => i.Product).AsQueryable();

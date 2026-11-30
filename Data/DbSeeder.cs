@@ -50,6 +50,50 @@ IF COL_LENGTH('{table}', '{column}') IS NOT NULL
         await tx.CommitAsync();
     }
 
+    /// <summary>
+    /// تصحيح لمرة واحدة: بعض الشاشات كانت بتسجل اسم المستخدم (رقم التليفون) مكان اسم الموظف.
+    /// بنستبدله بالاسم الكامل في كل الجداول اللي فيها اسم موظف عشان السجلات والتقارير تبقى موحدة.
+    /// </summary>
+    public static async Task UnifyStaffNamesAsync(AppDbContext context)
+    {
+        const string flagKey = "StaffNamesUnified";
+        if (await context.Settings.AnyAsync(s => s.Key == flagKey)) return;
+
+        var staff = await context.Staffs.AsNoTracking()
+            .Where(s => s.User.UserName != null)
+            .Select(s => new { UserName = s.User.UserName!, s.FirstName, s.LastName })
+            .ToListAsync();
+
+        // (الجدول، العمود) — أسماء ثابتة من الكود
+        var columns = new (string Table, string Column)[]
+        {
+            ("Payments", "StaffName"), ("ProductSales", "StaffName"), ("Refunds", "StaffName"),
+            ("CashShifts", "StaffName"), ("CashShifts", "ClosedByName"), ("CashMovements", "StaffName"),
+            ("Expenses", "StaffName"), ("AuditLogs", "StaffName"), ("SubscriptionFreezes", "StaffName"),
+            ("SubscriptionFreezes", "EndedEarlyBy"), ("MemberFollowUps", "StaffName"),
+            ("PlanOffers", "StaffName"), ("SubscriptionPlanChanges", "StaffName"),
+            ("Attendance", "RecordedByUserId"),
+        };
+
+        await using var tx = await context.Database.BeginTransactionAsync();
+        foreach (var s in staff)
+        {
+            var fullName = $"{s.FirstName} {s.LastName}".Trim();
+            if (fullName.Length == 0 || fullName == s.UserName) continue;
+            foreach (var (table, column) in columns)
+            {
+#pragma warning disable EF1002 // أسماء جداول ثابتة، والقيم parameters
+                await context.Database.ExecuteSqlRawAsync(
+                    $"IF COL_LENGTH('{table}', '{column}') IS NOT NULL UPDATE [{table}] SET [{column}] = {{0}} WHERE [{column}] = {{1}};",
+                    fullName, s.UserName);
+#pragma warning restore EF1002
+            }
+        }
+        context.Settings.Add(new Setting { Key = flagKey, Value = AppClock.Now.ToString("O") });
+        await context.SaveChangesAsync();
+        await tx.CommitAsync();
+    }
+
     public static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
     {
         string[] roles = { AppRoles.Staff, AppRoles.Trainee, AppRoles.Parent };

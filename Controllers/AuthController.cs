@@ -74,19 +74,74 @@ namespace gym.Controllers
             var token =
             await _jwtTokenService.CreateTokenAsync(user);
 
-            var roles = await _userManager.GetRolesAsync(user);
+            // التوكن بيتحفظ في كوكي HttpOnly (الجافاسكربت ما يقدرش يقراه → أأمن من localStorage)
+            // والواجهة بتاخد بيانات الجلسة بس (الاسم/الدور/الصلاحيات/الانتهاء) للعرض
+            var session = SetAuthCookie(token);
 
-            // نفس المدة اللي التوكن نفسه بيتعمل بيها في JwtTokenService
-            var expirationMinutes = _configuration.GetValue("Jwt:ExpirationMinutes", 60);
-
-            return Ok(new LoginResponseDto
+            return Ok(new
             {
-                AccessToken = token,
-                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(expirationMinutes),
-                UserId = user.Id,
-                Username = user.UserName!,
-                Roles = roles,
+                message = "تم تسجيل الدخول",
+                session
             });
+        }
+
+        // ===================== الكوكي والجلسة =====================
+
+        public const string CookieName = "gym_auth";
+
+        private object SetAuthCookie(string token)
+        {
+            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+            Response.Cookies.Append(CookieName, token, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                // الواجهة بتكلم الـ API من نفس الدومين (proxy) → Lax كفاية وبتمنع الـ CSRF من مواقع تانية
+                SameSite = SameSiteMode.Lax,
+                Path = "/",
+                Expires = jwt.ValidTo,
+                IsEssential = true
+            });
+            return SessionFromClaims(jwt.Claims);
+        }
+
+        /// <summary>بيانات الجلسة اللي الواجهة محتاجاها (من غير التوكن نفسه)</summary>
+        public static object SessionFromClaims(IEnumerable<Claim> claims)
+        {
+            var list = claims.ToList();
+            string? Get(string type) => list.FirstOrDefault(c => c.Type == type)?.Value;
+            long.TryParse(Get("exp"), out var exp);
+            return new
+            {
+                Name = Get("name"),
+                FullName = Get("fullName"),
+                Roles = list.Where(c => c.Type == "role").Select(c => c.Value).ToList(),
+                StaffType = Get("staffType"),
+                ProfileId = Get("profileId"),
+                Permissions = Get("permissions"),
+                MustChangePassword = string.Equals(Get("mustChangePassword"), "true", StringComparison.OrdinalIgnoreCase),
+                Exp = exp
+            };
+        }
+
+        // GET api/Auth/session — الواجهة بتتأكد إن الكوكي لسه صالح وبتجدد بياناتها
+        [HttpGet("session")]
+        [Authorize]
+        public IActionResult GetSession() => Ok(SessionFromClaims(User.Claims));
+
+        // POST api/Auth/logout — بيمسح الكوكي
+        [HttpPost("logout")]
+        [AllowAnonymous]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete(CookieName, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            });
+            return Ok(new { message = "تم تسجيل الخروج" });
         }
         public class ChangePasswordDto
         {
@@ -112,7 +167,10 @@ namespace gym.Controllers
             user.MustChangePassword = false;
             await _userManager.UpdateAsync(user);
 
-            return Ok(new { message = "تم تغيير كلمة السر بنجاح" });
+            // توكن جديد (من غير "لازم يغيّر كلمة السر")
+            var token = await _jwtTokenService.CreateTokenAsync(user);
+            var session = SetAuthCookie(token);
+            return Ok(new { message = "تم تغيير كلمة السر بنجاح", session });
         }
     }
 }

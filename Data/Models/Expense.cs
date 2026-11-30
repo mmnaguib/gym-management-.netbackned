@@ -11,5 +11,10 @@ namespace gym.Data.Models
         public string StaffName { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = AppClock.Now;
         public int? MaintenanceLogId { get; set; }
+
+        // اتدفع إزاي (Cash/Visa/VodafoneCash/Transfer) — الكاش بيتخصم من درج الوردية المفتوحة
+        public string? PaymentMethod { get; set; }
+        public int? CashShiftId { get; set; }
+        public CashShift? CashShift { get; set; }
     }
 }

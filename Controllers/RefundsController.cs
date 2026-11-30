@@ -16,7 +16,7 @@ namespace gym.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = AppRoles.Staff)]
-    [RequireModule(PermissionModules.Payments)]
+    [RequireModule(PermissionModules.Refunds)]
     public class RefundsController : ControllerBase
     {
         private readonly AppDbContext _context;

@@ -120,8 +120,20 @@ namespace gym.Data
         {
             var claim = user.FindFirst("permissions")?.Value;
             if (string.IsNullOrEmpty(claim)) return new();
-            try { return JsonSerializer.Deserialize<Dictionary<string, string>>(claim) ?? new(); }
+            Dictionary<string, string> perms;
+            try { perms = JsonSerializer.Deserialize<Dictionary<string, string>>(claim) ?? new(); }
             catch { return new(); }
+
+            // توكن اتعمل قبل فصل الموديولات الجديدة → الموديول الناقص ياخد قيمة الموديول اللي كان بيغطيه
+            foreach (var (child, parent) in PermissionDomains.InheritsFrom)
+            {
+                if (perms.ContainsKey(child) || !perms.TryGetValue(parent, out var pv)) continue;
+                perms[child] = pv == Denied ? Denied
+                    : PermissionDomains.AllowedValues[child].Contains(pv) ? pv
+                    : pv == Allowed ? Allowed
+                    : PermissionDomains.AllowedValues[child].Contains(ViewOnly) ? ViewOnly : Allowed;
+            }
+            return perms;
         }
 
         /// <summary>قيمة صلاحية موديول معيّن للمستخدم الحالي (Denied لو مش موجودة).</summary>

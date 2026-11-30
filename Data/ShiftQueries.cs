@@ -114,7 +114,7 @@ namespace gym.Data
             ?? "";
 
         public static string StaffName(ClaimsPrincipal user) =>
-            user.FindFirst("fullName")?.Value is { Length: > 0 } full ? full : user.Identity?.Name ?? "";
+            user.StaffName();
 
         /// <summary>الوردية المفتوحة للموظف الحالي (null لو مفيش) — بتتربط بيها أي دفعة/بيعة/مرتجع.</summary>
         public static async Task<int?> OpenShiftIdAsync(AppDbContext ctx, ClaimsPrincipal user)
@@ -167,6 +167,8 @@ namespace gym.Data
             public List<MethodLine> ByMethod { get; set; } = new();
             public decimal CashIn { get; set; }       // حركات إيداع يدوية
             public decimal CashOut { get; set; }      // سحب / تسليم
+            public decimal Expenses { get; set; }     // مصروفات اتصرفت كاش من الدرج
+            public int ExpensesCount { get; set; }
             public int PaymentsCount { get; set; }
             public int SalesCount { get; set; }
             public int RefundsCount { get; set; }
@@ -177,7 +179,7 @@ namespace gym.Data
         private static string Norm(string? m) => string.IsNullOrWhiteSpace(m) ? "Cash" : m;
 
         /// <summary>
-        /// الكاش المتوقع = رصيد البداية + (دفعات كاش + مبيعات كاش − مرتجعات كاش) + إيداعات − سحوبات
+        /// الكاش المتوقع = رصيد البداية + (دفعات كاش + مبيعات كاش − مرتجعات كاش) + إيداعات − سحوبات − مصروفات من الدرج
         /// </summary>
         public static async Task<ShiftSummary> SummarizeAsync(AppDbContext ctx, CashShift shift)
         {
@@ -196,6 +198,11 @@ namespace gym.Data
             var movements = await ctx.CashMovements.AsNoTracking()
                 .Where(m => m.CashShiftId == shift.Id)
                 .Select(m => new { m.Type, m.Amount })
+                .ToListAsync();
+            // المصروفات الكاش اللي اتصرفت من درج الوردية دي
+            var expenses = await ctx.Expenses.AsNoTracking()
+                .Where(e => e.CashShiftId == shift.Id)
+                .Select(e => e.Amount)
                 .ToListAsync();
 
             var methods = payments.Select(p => Norm(p.PaymentMethod))
@@ -225,11 +232,13 @@ namespace gym.Data
                 ByMethod = byMethod,
                 CashIn = cashIn,
                 CashOut = cashOut,
+                Expenses = expenses.Sum(),
+                ExpensesCount = expenses.Count,
                 PaymentsCount = payments.Count,
                 SalesCount = sales.Count,
                 RefundsCount = refunds.Count,
                 TotalRevenue = byMethod.Sum(x => x.Net),
-                ExpectedCash = shift.OpeningCash + cashNet + cashIn - cashOut,
+                ExpectedCash = shift.OpeningCash + cashNet + cashIn - cashOut - expenses.Sum(),
             };
         }
     }

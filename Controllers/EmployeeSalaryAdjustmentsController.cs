@@ -11,20 +11,27 @@ namespace gym.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    // كان فيه endpoint (التعديلات) من غير أي حماية — دلوقتي الكنترولر كله للموظفين بصلاحية المرتبات
+    [Authorize(Roles = AppRoles.Staff)]
+    [RequireModule(PermissionModules.Salaries)]
     public class EmployeeSalaryAdjustmentsController : ControllerBase
     {
         protected readonly AppDbContext _context;
-        public EmployeeSalaryAdjustmentsController(AppDbContext context)
+        private readonly IConfiguration _config;
+        public EmployeeSalaryAdjustmentsController(AppDbContext context, IConfiguration config)
         {
             _context = context;
+            _config = config;
         }
 
         [HttpGet("salaries")]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Salaries)]
         public async Task<IActionResult> GetSalaryEmp()
         {
+            // حساب الأدمن الافتراضي (Seed) مش موظف فمالوش مرتب
             var staffSalary = await _context.Staffs
+                .ExcludeSeedAdmin(_config)
                 .Select(e => new
                 {
                     e.Id,
@@ -54,7 +61,7 @@ namespace gym.Controllers
         }
         [HttpPost]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Salaries)]
         public async Task<IActionResult> AddBounsAndDiscounts(AdjutmentDto dto)
         {
             var empExists = await _context.Staffs
@@ -87,7 +94,7 @@ namespace gym.Controllers
         }
         [HttpGet("{id}/salaries/calculate")]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Salaries)]
         public async Task<IActionResult> CalcNetSalary(
     int id,
     [FromQuery] DateOnly month)
@@ -129,7 +136,7 @@ namespace gym.Controllers
         }
         [HttpPost("salaries/pay")]
         [Authorize(Roles = AppRoles.Staff)]
-        [RequireModule(PermissionModules.StaffPermissions)]
+        [RequireModule(PermissionModules.Salaries)]
         public async Task<IActionResult> PaySalary(int id, DateTime month)
         {
             var emp = await _context.Staffs.FindAsync(id);
@@ -191,7 +198,7 @@ namespace gym.Controllers
                     Category = "مرتبات",
                     Amount = netSalary,
                     Notes = $"راتب شهر {month:MM/yyyy} - {emp.FullName}",
-                    StaffName = User.Identity.Name
+                    StaffName = User.StaffName()
                 };
 
                 _context.Expenses.Add(expense);
@@ -200,7 +207,7 @@ namespace gym.Controllers
 
                 await AuditLogger.Log(
                     _context,
-                    User.Identity.Name,
+                    User.StaffName(),
                     "صرف راتب",
                     $"{emp.FullName} - {netSalary}"
                 );

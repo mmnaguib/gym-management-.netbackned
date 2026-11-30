@@ -1,9 +1,11 @@
+using ClosedXML.Excel;
 using gym.Data;
 using gym.Eums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace gym.Controllers
 {
@@ -206,25 +208,41 @@ namespace gym.Controllers
         [HttpGet("attendance")]
         public async Task<IActionResult> GetAttendanceReport([FromQuery] DateOnly from, [FromQuery] DateOnly to)
         {
+            if (to < from) return BadRequest(new { message = "تاريخ النهاية قبل البداية" });
+
             var start = from.ToDateTime(TimeOnly.MinValue);
             var end = to.ToDateTime(TimeOnly.MinValue).AddDays(1);
 
-            var records = await _context.Attendance
+            var records = await _context.Attendance.AsNoTracking()
                 .Where(a => a.CheckInTime >= start && a.CheckInTime < end)
                 .Select(a => new { a.CheckInTime, a.Method })
                 .ToListAsync();
 
-            var dayNames = new[] { "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت" };
-
-            var daily = records
+            var calendar = await GymCalendar.LoadAsync(_context);
+            var byDay = records
                 .GroupBy(r => DateOnly.FromDateTime(r.CheckInTime))
-                .Select(g => new { Date = g.Key, Count = g.Count() })
-                .OrderBy(g => g.Date)
-                .ToList();
+                .ToDictionary(g => g.Key, g => g.Count());
 
-            var points = daily.Select(d => new { Label = dayNames[(int)d.Date.DayOfWeek], Amount = d.Count });
-            var best = daily.OrderByDescending(d => d.Count).FirstOrDefault();
-            var daysSpan = Math.Max(1, to.DayNumber - from.DayNumber + 1);
+            // كل يوم في الفترة (حتى الأيام الصفر) — أيام الإجازة بتظهر بس لو حد سجّل فيها
+            var lastDay = to > AppClock.TodayDate ? AppClock.TodayDate : to;
+            var points = new List<object>();
+            for (var d = from; d <= lastDay; d = d.AddDays(1))
+            {
+                var count = byDay.GetValueOrDefault(d);
+                var closed = calendar.IsClosed(d);
+                if (closed && count == 0) continue;
+                points.Add(new
+                {
+                    Label = $"{DayNames[(int)d.DayOfWeek]} {d.Day}/{d.Month}",
+                    Date = d,
+                    Amount = count,
+                    IsHoliday = closed
+                });
+            }
+
+            var best = byDay.OrderByDescending(d => d.Value).Select(d => (DateOnly?)d.Key).FirstOrDefault();
+            // المتوسط على أيام الشغل بس (من غير الجمعة والإجازات واللي لسه ما جاش)
+            var openDays = lastDay < from ? 0 : calendar.OpenDays(from, lastDay);
 
             var byMethod = records
                 .GroupBy(r => r.Method)
@@ -233,13 +251,19 @@ namespace gym.Controllers
                     Method = g.Key == "Card" ? "كارت" : "يدوي",
                     Amount = g.Count(),
                     Percent = records.Count > 0 ? Math.Round((decimal)g.Count() / records.Count * 100) : 0
-                });
+                })
+                .ToList();
 
             return Ok(new
             {
                 TotalAttendance = records.Count,
-                DailyAverage = (decimal)records.Count / daysSpan,
-                BestDay = best == null ? null : new { Label = dayNames[(int)best.Date.DayOfWeek], Amount = best.Count },
+                OpenDays = openDays,
+                DailyAverage = openDays > 0 ? Math.Round((decimal)records.Count / openDays, 1) : 0,
+                BestDay = best == null ? null : new
+                {
+                    Label = $"{DayNames[(int)best.Value.DayOfWeek]} {best.Value.Day}/{best.Value.Month}",
+                    Amount = byDay[best.Value]
+                },
                 Points = points,
                 ByMethod = byMethod
             });
@@ -248,44 +272,64 @@ namespace gym.Controllers
         [HttpGet("subscriptions")]
         public async Task<IActionResult> GetSubscriptionsReport([FromQuery] DateOnly from, [FromQuery] DateOnly to)
         {
-            var subs = await _context.Subscriptions
+            if (to < from) return BadRequest(new { message = "تاريخ النهاية قبل البداية" });
+
+            var subs = await _context.Subscriptions.AsNoTracking()
                 .Where(s => s.StartDate >= from && s.StartDate <= to)
-                .Select(s => new { s.TraineeId, PlanName = s.Plan.Name, s.StartDate, s.Price })
+                .Select(s => new { s.Id, s.TraineeId, PlanName = s.Plan.Name, s.StartDate, s.Price })
                 .ToListAsync();
 
             var traineeIds = subs.Select(s => s.TraineeId).Distinct().ToList();
 
-            // أول اشتراك لكل متدرب (بما فيهم اللي قبل الفترة) — استعلام واحد بدل loop
-            var earliestStart = await _context.Subscriptions
+            // أول اشتراك لكل متدرب (بأقل Id — نفس منطق تقرير الإيرادات) عشان نفرّق الجديد من التجديد
+            var firstSubId = await _context.Subscriptions.AsNoTracking()
                 .Where(s => traineeIds.Contains(s.TraineeId))
                 .GroupBy(s => s.TraineeId)
-                .Select(g => new { TraineeId = g.Key, FirstStart = g.Min(x => x.StartDate) })
-                .ToDictionaryAsync(x => x.TraineeId, x => x.FirstStart);
+                .Select(g => new { TraineeId = g.Key, FirstId = g.Min(x => x.Id) })
+                .ToDictionaryAsync(x => x.TraineeId, x => x.FirstId);
 
-            var dayNames = new[] { "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت" };
-            var points = subs
-                .GroupBy(s => s.StartDate)
-                .Select(g => new { Label = dayNames[(int)g.Key.DayOfWeek], Amount = g.Count() })
+            bool IsNew(int traineeId, int subId) => firstSubId.TryGetValue(traineeId, out var f) && f == subId;
+
+            var byDate = subs.GroupBy(s => s.StartDate).ToDictionary(g => g.Key, g => g.Count());
+            var points = byDate.Keys.OrderBy(d => d)
+                .Select(d => new
+                {
+                    Label = $"{DayNames[(int)d.DayOfWeek]} {d.Day}/{d.Month}",
+                    Date = d,
+                    Amount = byDate[d]
+                })
                 .ToList();
 
-            var expiredCount = await _context.Subscriptions
-                .CountAsync(s => s.EndDate >= from && s.EndDate <= to);
+            // الاشتراكات اللي خلصت في الفترة (حسب الباقة)
+            var expired = await _context.Subscriptions.AsNoTracking()
+                .Where(s => s.EndDate >= from && s.EndDate <= to)
+                .Select(s => new { PlanName = s.Plan.Name })
+                .ToListAsync();
+            var expiredByPlan = expired.GroupBy(e => e.PlanName).ToDictionary(g => g.Key, g => g.Count());
 
-            var byPlan = subs
-                .GroupBy(s => s.PlanName)
-                .Select(g => new
+            var planNames = subs.Select(s => s.PlanName).Union(expiredByPlan.Keys).Distinct();
+            var byPlan = planNames
+                .Select(name =>
                 {
-                    PlanName = g.Key,
-                    NewCount = g.Count(s => earliestStart[s.TraineeId] == s.StartDate),
-                    RenewedCount = g.Count(s => earliestStart[s.TraineeId] != s.StartDate),
-                    Revenue = g.Sum(s => s.Price)
-                });
+                    var list = subs.Where(s => s.PlanName == name).ToList();
+                    return new
+                    {
+                        PlanName = name,
+                        NewCount = list.Count(s => IsNew(s.TraineeId, s.Id)),
+                        RenewedCount = list.Count(s => !IsNew(s.TraineeId, s.Id)),
+                        ExpiredCount = expiredByPlan.GetValueOrDefault(name),
+                        Revenue = list.Sum(s => s.Price)
+                    };
+                })
+                .OrderByDescending(x => x.Revenue)
+                .ToList();
 
             return Ok(new
             {
-                NewCount = subs.Count(s => earliestStart[s.TraineeId] == s.StartDate),
-                RenewedCount = subs.Count(s => earliestStart[s.TraineeId] != s.StartDate),
-                ExpiredCount = expiredCount,
+                NewCount = subs.Count(s => IsNew(s.TraineeId, s.Id)),
+                RenewedCount = subs.Count(s => !IsNew(s.TraineeId, s.Id)),
+                ExpiredCount = expired.Count,
+                TotalValue = subs.Sum(s => s.Price),
                 Points = points,
                 ByPlan = byPlan
             });
@@ -348,59 +392,201 @@ namespace gym.Controllers
         [HttpGet("absences")]
         public async Task<IActionResult> GetAbsencesReport([FromQuery] DateOnly from, [FromQuery] DateOnly to)
         {
-            var subs = await _context.Subscriptions
-                .Where(s => s.StartDate <= to && s.EndDate >= from)
-                .Select(s => new { s.TraineeId, s.StartDate, s.EndDate })
+            if (to < from) return BadRequest(new { message = "تاريخ النهاية قبل البداية" });
+
+            // الأيام اللي لسه ما جاتش مش غياب
+            var today = AppClock.TodayDate;
+            if (to > today) to = today;
+            if (to < from) return Ok(new List<AbsenceRowDto>());
+
+            var subs = await _context.Subscriptions.AsNoTracking()
+                .Where(s => s.Trainee.IsActive && s.StartDate <= to && s.EndDate >= from)
+                .Select(s => new
+                {
+                    s.TraineeId,
+                    s.StartDate,
+                    s.EndDate,
+                    Freezes = s.Freezes
+                        .Where(f => f.Days > 0 && f.StartDate <= to && f.EndDate >= from)
+                        .Select(f => new { f.StartDate, f.EndDate })
+                        .ToList()
+                })
                 .ToListAsync();
 
             var traineeIds = subs.Select(s => s.TraineeId).Distinct().ToList();
             var rangeStart = from.ToDateTime(TimeOnly.MinValue);
             var rangeEnd = to.ToDateTime(TimeOnly.MinValue).AddDays(1);
 
-            var attendanceDates = await _context.Attendance
+            var attendanceTimes = await _context.Attendance.AsNoTracking()
                 .Where(a => traineeIds.Contains(a.TraineeId) && a.CheckInTime >= rangeStart && a.CheckInTime < rangeEnd)
-                .Select(a => new { a.TraineeId, Date = DateOnly.FromDateTime(a.CheckInTime) })
+                .Select(a => new { a.TraineeId, a.CheckInTime })
                 .ToListAsync();
-            var attendanceSet = attendanceDates.Select(a => (a.TraineeId, a.Date)).ToHashSet();
+            var attendanceSet = attendanceTimes
+                .Select(a => (a.TraineeId, DateOnly.FromDateTime(a.CheckInTime)))
+                .ToHashSet();
 
-            var lastAttendance = await _context.Attendance
+            var lastAttendance = await _context.Attendance.AsNoTracking()
                 .Where(a => traineeIds.Contains(a.TraineeId))
                 .GroupBy(a => a.TraineeId)
                 .Select(g => new { TraineeId = g.Key, Last = g.Max(x => x.CheckInTime) })
                 .ToDictionaryAsync(x => x.TraineeId, x => x.Last);
 
-            var traineesDict = await _context.Trainees
+            var traineesDict = await _context.Trainees.AsNoTracking()
                 .Where(t => traineeIds.Contains(t.Id))
-                .ToDictionaryAsync(t => t.Id, t => new { t.FirstName, t.LastName, t.Phone });
+                .Select(t => new { t.Id, t.FirstName, t.LastName, t.Phone, ParentPhone = t.Parent != null ? t.Parent.Phone : null })
+                .ToDictionaryAsync(t => t.Id);
+
+            // الإجازة الأسبوعية (الجمعة) والإجازات الرسمية من الإعدادات
+            var calendar = await GymCalendar.LoadAsync(_context);
 
             var result = new List<AbsenceRowDto>();
             foreach (var group in subs.GroupBy(s => s.TraineeId))
             {
-                int absentDays = 0;
+                // نفس اليوم ممكن يتغطى باشتراكين (تجديد بدري) — نعدّه مرة واحدة
+                var counted = new HashSet<DateOnly>();
                 foreach (var sub in group)
                 {
                     var start = sub.StartDate < from ? from : sub.StartDate;
                     var end = sub.EndDate > to ? to : sub.EndDate;
                     for (var d = start; d <= end; d = d.AddDays(1))
                     {
-                        if (d.DayOfWeek == DayOfWeek.Friday) continue; // إجازة الجيم
-                        if (!attendanceSet.Contains((group.Key, d))) absentDays++;
+                        if (calendar.IsClosed(d)) continue;                                   // إجازة الجيم
+                        if (sub.Freezes.Any(f => d >= f.StartDate && d <= f.EndDate)) continue; // اشتراك متجمد
+                        if (!attendanceSet.Contains((group.Key, d))) counted.Add(d);
                     }
                 }
 
-                if (absentDays == 0 || !traineesDict.TryGetValue(group.Key, out var t)) continue;
+                if (counted.Count == 0 || !traineesDict.TryGetValue(group.Key, out var t)) continue;
 
                 result.Add(new AbsenceRowDto
                 {
                     TraineeId = group.Key,
                     TraineeName = $"{t.FirstName} {t.LastName}",
-                    Phone = t.Phone,
-                    AbsentDays = absentDays,
+                    Phone = string.IsNullOrWhiteSpace(t.Phone) ? t.ParentPhone : t.Phone,
+                    AbsentDays = counted.Count,
                     LastAttendance = lastAttendance.TryGetValue(group.Key, out var l) ? l : null
                 });
             }
 
-            return Ok(result.OrderByDescending(r => r.AbsentDays).Take(20));
+            return Ok(result.OrderByDescending(r => r.AbsentDays).ThenBy(r => r.TraineeName).Take(100));
+        }
+
+        // ===================== التصدير =====================
+
+        public class ExportSheetDto
+        {
+            public string Name { get; set; } = "تقرير";
+            public List<string> Columns { get; set; } = new();
+            public List<List<JsonElement>> Rows { get; set; } = new();
+        }
+
+        public class ExportRequestDto
+        {
+            public string Title { get; set; } = "تقرير";
+            public string? Subtitle { get; set; }
+            public List<ExportSheetDto> Sheets { get; set; } = new();
+        }
+
+        // POST api/Reports/export — بياخد جداول التقرير الظاهر ويرجّعها ملف Excel (عربي من اليمين للشمال)
+        [HttpPost("export")]
+        public IActionResult Export([FromBody] ExportRequestDto dto)
+        {
+            if (dto.Sheets == null || dto.Sheets.Count == 0 || dto.Sheets.All(s => s.Rows.Count == 0 && s.Columns.Count == 0))
+                return BadRequest(new { message = "مفيش بيانات للتصدير" });
+
+            using var wb = new XLWorkbook();
+            wb.RightToLeft = true;
+            var usedNames = new HashSet<string>();
+
+            foreach (var sheet in dto.Sheets.Take(20))
+            {
+                var ws = wb.Worksheets.Add(SafeSheetName(sheet.Name, usedNames));
+                ws.RightToLeft = true;
+
+                var row = 1;
+                ws.Cell(row, 1).Value = dto.Title;
+                ws.Cell(row, 1).Style.Font.Bold = true;
+                ws.Cell(row, 1).Style.Font.FontSize = 14;
+                row++;
+                if (!string.IsNullOrWhiteSpace(dto.Subtitle))
+                {
+                    ws.Cell(row, 1).Value = dto.Subtitle;
+                    ws.Cell(row, 1).Style.Font.FontColor = XLColor.Gray;
+                    row++;
+                }
+                row++;
+
+                var headerRow = row;
+                for (var c = 0; c < sheet.Columns.Count; c++)
+                    ws.Cell(row, c + 1).Value = sheet.Columns[c];
+                if (sheet.Columns.Count > 0)
+                {
+                    var header = ws.Range(row, 1, row, sheet.Columns.Count);
+                    header.Style.Font.Bold = true;
+                    header.Style.Fill.BackgroundColor = XLColor.FromHtml("#EEF0FF");
+                    header.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                    row++;
+                }
+
+                foreach (var r in sheet.Rows.Take(20000))
+                {
+                    for (var c = 0; c < r.Count; c++)
+                    {
+                        var cell = ws.Cell(row, c + 1);
+                        var v = r[c];
+                        switch (v.ValueKind)
+                        {
+                            case JsonValueKind.Number:
+                                cell.Value = v.GetDouble();
+                                cell.Style.NumberFormat.Format = "#,##0.##";
+                                break;
+                            case JsonValueKind.String:
+                                cell.Value = v.GetString() ?? "";
+                                break;
+                            case JsonValueKind.True:
+                                cell.Value = "نعم";
+                                break;
+                            case JsonValueKind.False:
+                                cell.Value = "لا";
+                                break;
+                            default:
+                                cell.Value = "";
+                                break;
+                        }
+                    }
+                    row++;
+                }
+
+                if (sheet.Columns.Count > 0 && row - 1 > headerRow)
+                    ws.Range(headerRow, 1, row - 1, sheet.Columns.Count).SetAutoFilter();
+                ws.Columns().AdjustToContents(8.0, 60.0);
+            }
+
+            using var stream = new MemoryStream();
+            wb.SaveAs(stream);
+            var fileName = $"{SafeFileName(dto.Title)}-{AppClock.Now:yyyy-MM-dd}.xlsx";
+            return File(stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
+
+        // أسماء الشيتات في Excel: 31 حرف بالكتير ومن غير \ / ? * [ ] : ومش مكررة
+        private static string SafeSheetName(string? name, HashSet<string> used)
+        {
+            var invalid = new[] { '\\', '/', '?', '*', '[', ']', ':' };
+            var clean = new string((name ?? "").Where(ch => !invalid.Contains(ch)).ToArray()).Trim();
+            if (string.IsNullOrWhiteSpace(clean)) clean = "تقرير";
+            if (clean.Length > 28) clean = clean[..28];
+            var candidate = clean;
+            var i = 2;
+            while (!used.Add(candidate)) candidate = $"{clean} {i++}";
+            return candidate;
+        }
+
+        private static string SafeFileName(string? name)
+        {
+            var invalid = Path.GetInvalidFileNameChars();
+            var clean = new string((name ?? "report").Where(ch => !invalid.Contains(ch)).ToArray()).Trim();
+            return string.IsNullOrWhiteSpace(clean) ? "report" : clean;
         }
     }
 }

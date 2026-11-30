@@ -936,6 +936,9 @@ namespace gym.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("CashShiftId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -953,11 +956,17 @@ namespace gym.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("StaffName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CashShiftId");
 
                     b.HasIndex("Date");
 
@@ -987,6 +996,111 @@ namespace gym.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("GymScheduleSlots");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.Lead", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ConvertedTraineeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte?>("Gender")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("InterestedPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastContactAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LostReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly?>("NextFollowUp")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("StaffName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InterestedPlanId");
+
+                    b.HasIndex("Phone");
+
+                    b.HasIndex("Status", "NextFollowUp");
+
+                    b.ToTable("Leads");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.LeadActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LeadId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("StaffName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeadId");
+
+                    b.ToTable("LeadActivities");
                 });
 
             modelBuilder.Entity("gym.Data.Models.Machine", b =>
@@ -1227,6 +1341,11 @@ namespace gym.Migrations
                     b.Property<int>("DurationInMonths")
                         .HasColumnType("int");
 
+                    b.Property<string>("DurationUnit")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<int>("FreezeDaysAllowed")
                         .HasColumnType("int");
 
@@ -1250,6 +1369,57 @@ namespace gym.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Plans");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.PlanOffer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DiscountType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("PlanId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StaffName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("StartDate", "EndDate");
+
+                    b.ToTable("PlanOffers");
                 });
 
             modelBuilder.Entity("gym.Data.Models.Product", b =>
@@ -1556,8 +1726,15 @@ namespace gym.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
+
+                    b.Property<int?>("OfferId")
+                        .HasColumnType("int");
 
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
@@ -1579,6 +1756,8 @@ namespace gym.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OfferId");
 
                     b.HasIndex("PlanId");
 
@@ -1630,6 +1809,67 @@ namespace gym.Migrations
                     b.HasIndex("SubscriptionId", "StartDate");
 
                     b.ToTable("SubscriptionFreezes");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.SubscriptionPlanChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("NewEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("NewPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("NewPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("NewTotalSessions")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateOnly>("OldEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("OldPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("OldPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("OldTotalSessions")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StaffName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("SubscriptionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubscriptionId");
+
+                    b.ToTable("SubscriptionPlanChanges");
                 });
 
             modelBuilder.Entity("gym.Data.Models.Trainee", b =>
@@ -1924,6 +2164,37 @@ namespace gym.Migrations
                     b.Navigation("Trainee");
                 });
 
+            modelBuilder.Entity("gym.Data.Models.Expense", b =>
+                {
+                    b.HasOne("gym.Data.Models.CashShift", "CashShift")
+                        .WithMany()
+                        .HasForeignKey("CashShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CashShift");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.Lead", b =>
+                {
+                    b.HasOne("gym.Data.Models.Plan", "InterestedPlan")
+                        .WithMany()
+                        .HasForeignKey("InterestedPlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("InterestedPlan");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.LeadActivity", b =>
+                {
+                    b.HasOne("gym.Data.Models.Lead", "Lead")
+                        .WithMany("Activities")
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lead");
+                });
+
             modelBuilder.Entity("gym.Data.Models.MachineMaintenanceLog", b =>
                 {
                     b.HasOne("gym.Data.Models.Machine", "Machine")
@@ -2002,6 +2273,16 @@ namespace gym.Migrations
                     b.Navigation("Trainee");
                 });
 
+            modelBuilder.Entity("gym.Data.Models.PlanOffer", b =>
+                {
+                    b.HasOne("gym.Data.Models.Plan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Plan");
+                });
+
             modelBuilder.Entity("gym.Data.Models.ProductSale", b =>
                 {
                     b.HasOne("gym.Data.Models.CashShift", "CashShift")
@@ -2076,6 +2357,11 @@ namespace gym.Migrations
 
             modelBuilder.Entity("gym.Data.Models.Subscription", b =>
                 {
+                    b.HasOne("gym.Data.Models.PlanOffer", "Offer")
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("gym.Data.Models.Plan", "Plan")
                         .WithMany("Subscriptions")
                         .HasForeignKey("PlanId")
@@ -2088,6 +2374,8 @@ namespace gym.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Offer");
+
                     b.Navigation("Plan");
 
                     b.Navigation("Trainee");
@@ -2097,6 +2385,17 @@ namespace gym.Migrations
                 {
                     b.HasOne("gym.Data.Models.Subscription", "Subscription")
                         .WithMany("Freezes")
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Subscription");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.SubscriptionPlanChange", b =>
+                {
+                    b.HasOne("gym.Data.Models.Subscription", "Subscription")
+                        .WithMany()
                         .HasForeignKey("SubscriptionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2160,6 +2459,11 @@ namespace gym.Migrations
             modelBuilder.Entity("gym.Data.Models.Conversation", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("gym.Data.Models.Lead", b =>
+                {
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("gym.Data.Models.Parent", b =>

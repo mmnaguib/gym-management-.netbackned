@@ -15,7 +15,7 @@ namespace gym.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = AppRoles.Staff)]
-    [RequireModule(PermissionModules.Payments)]
+    [RequireModule(PermissionModules.Shifts)]
     public class ShiftsController : ControllerBase
     {
         private record TxRow(string Kind, int Id, DateTime Date, decimal Amount, string? PaymentMethod, string Description);
@@ -290,7 +290,7 @@ namespace gym.Controllers
 
         // GET api/Shifts/settings
         [HttpGet("settings")]
-        [RequireModule(PermissionModules.Payments, PermissionModules.Settings)]
+        [RequireModule(PermissionModules.Shifts, PermissionModules.Settings)]
         public async Task<IActionResult> GetSettings()
         {
             var s = await ShiftSettings.LoadAsync(_context);
@@ -339,7 +339,7 @@ namespace gym.Controllers
 
             var modeText = dto.AutoCloseMode switch
             {
-                ShiftSettings.ModeHours => $"بعد {dto.AutoCloseHours} ساعة",
+                ShiftSettings.ModeHours => $"بعد {ArabicText.Count(dto.AutoCloseHours, ArabicText.Hours)}",
                 ShiftSettings.ModeTime => $"الساعة {time:HH:mm}",
                 _ => "مقفول"
             };
@@ -454,9 +454,16 @@ namespace gym.Controllers
                 .Select(m => new { m.Id, m.Type, m.Amount, m.Reason, m.Date, m.StaffName })
                 .ToListAsync();
 
+            var expenseRows = await _context.Expenses.AsNoTracking()
+                .Where(e => e.CashShiftId == id)
+                .Select(e => new TxRow("Expense", e.Id, e.CreatedAt, -e.Amount, e.PaymentMethod ?? "Cash",
+                    "مصروف — " + e.Category + (e.Notes != null ? " (" + e.Notes + ")" : "")))
+                .ToListAsync();
+
             var transactions = payments
                 .Concat(sales)
                 .Concat(refunds)
+                .Concat(expenseRows)
                 .OrderBy(x => x.Date)
                 .Select(x => new
                 {

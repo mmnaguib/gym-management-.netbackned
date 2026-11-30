@@ -21,11 +21,31 @@ namespace gym.Controllers
             _context = context;
         }
 
+        // القيم الفعلية لكل الموديولات (حتى اللي لسه ما اتحفظتش — بتظهر بقيمتها الموروثة)
         [HttpGet]
-        public async Task<IActionResult> GetPermissions() =>
-            Ok(await _context.StaffTypePermissions
+        public async Task<IActionResult> GetPermissions()
+        {
+            var rows = await _context.StaffTypePermissions.AsNoTracking()
                 .Select(p => new { p.StaffType, p.PermissionKey, p.Value })
-                .ToListAsync());
+                .ToListAsync();
+
+            var result = new List<object>();
+            foreach (var type in new[] { StaffType.Captain, StaffType.Reception })
+            {
+                var name = type.ToString();
+                var saved = rows.Where(r => r.StaffType == name)
+                    .GroupBy(r => r.PermissionKey)
+                    .ToDictionary(g => g.Key, g => g.First().Value);
+                foreach (var (key, value) in PermissionDomains.Effective(saved))
+                    result.Add(new { StaffType = name, PermissionKey = key, Value = value });
+            }
+            return Ok(result);
+        }
+
+        // كتالوج الموديولات وقيمها المسموحة (للمصفوفة في الواجهة)
+        [HttpGet("catalog")]
+        public IActionResult GetCatalog() =>
+            Ok(PermissionDomains.AllowedValues.Select(kv => new { Key = kv.Key, Values = kv.Value }));
 
         [HttpPut]
         public async Task<IActionResult> UpdatePermissions(List<PermissionDto> items)
@@ -59,7 +79,10 @@ namespace gym.Controllers
             }
 
             await _context.SaveChangesAsync();
-            return NoContent();
+            await AuditLogger.Log(_context, User.StaffName(),
+                "تعديل الصلاحيات",
+                string.Join("، ", items.GroupBy(i => i.StaffType).Select(g => $"{g.Key}: {g.Count()} صلاحية")));
+            return Ok(new { message = "تم حفظ الصلاحيات — الموظفين محتاجين يخرجوا ويدخلوا تاني عشان تتطبق" });
         }
     }
 }

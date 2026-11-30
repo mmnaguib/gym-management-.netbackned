@@ -1,4 +1,4 @@
-using gym.Data;
+﻿using gym.Data;
 using gym.Data.Dtos;
 using gym.Data.Models;
 using gym.Eums;
@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using ClosedXML.Excel;
 
 namespace gym.Controllers
 {
@@ -18,6 +19,8 @@ namespace gym.Controllers
     public class TraineesController : ControllerBase
     {
         protected readonly AppDbContext _context;
+        protected IWhatsAppService _whatsAppService;
+        protected ILogger<TraineesController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
 
         private async Task<Trainee?> GetCurrentProfile()
@@ -36,10 +39,12 @@ namespace gym.Controllers
             var trainee = await GetCurrentProfile();
             return trainee?.Id;
         }
-        public TraineesController(AppDbContext context, UserManager<ApplicationUser> userManager)
+        public TraineesController(AppDbContext context, UserManager<ApplicationUser> userManager, IWhatsAppService whatsAppService, ILogger<TraineesController> logger)
         {
             _context = context;
             _userManager = userManager;
+            _whatsAppService = whatsAppService;
+            _logger = logger;
         }
 
         // Members = OwnOnly => الكابتن يشوف المتدربين المرتبطين بيه بس
@@ -55,11 +60,6 @@ namespace gym.Controllers
             var staffId = CurrentStaffProfileId;
             return _context.Trainees.Where(t => staffId != null && t.CaptainId == staffId);
         }
-
-        // ===================== رقم الكارت التلقائي =====================
-        // النمط: آخر رقمين من السنة + مسلسل 4 أرقام → 260001، 260002 ...
-        // أرقام بس وقصير، لأنه كمان اسم المستخدم اللي العضو بيدخل بيه.
-        // لو المسلسل عدّى 9999 في نفس السنة بيكمل 5 أرقام (2610000).
         private async Task<string> GenerateCardNumberAsync()
         {
             var prefix = AppClock.Now.ToString("yy");
@@ -90,7 +90,6 @@ namespace gym.Controllers
         public async Task<IActionResult> GetNextCardNumber() =>
             Ok(new { cardNumber = await GenerateCardNumberAsync() });
 
-        // POST api/Trainees/{id}/card-number — يدّي رقم كارت لعضو قديم مالوش رقم (القُصّر مثلًا)
         [HttpPost("{id:int}/card-number")]
         [Authorize(Roles = AppRoles.Staff)]
         public async Task<IActionResult> AssignCardNumber(int id)
@@ -238,8 +237,6 @@ namespace gym.Controllers
                     return BadRequest(new { message = "ولي الأمر غير موجود" });
             }
 
-            // لو الموظف ما كتبش رقم (مفيش كارت مطبوع) → يتولّد تلقائي، للكبار والقُصّر
-            // (القاصر محتاجه عشان يسجل حضور بالـ QR حتى لو مالوش حساب دخول)
             if (cardNumber == null)
                 cardNumber = await GenerateCardNumberAsync();
             else if (await _context.Trainees.AnyAsync(t => t.CardNumber == cardNumber))
@@ -272,6 +269,8 @@ namespace gym.Controllers
                 userId = user.Id;
             }
 
+            var fullName = $"{dto.FirstName.Trim()} {dto.LastName.Trim()}".Trim();
+
             var trainee = new Trainee
             {
                 UserId = userId,
@@ -280,6 +279,8 @@ namespace gym.Controllers
                 Phone = dto.Phone,
                 CardNumber = cardNumber,
                 BirthDate = dto.BirthDate,
+                Gender = dto.Gender,
+                Address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address.Trim(),
                 ParentId = dto.ParentId
             };
 
@@ -287,16 +288,36 @@ namespace gym.Controllers
             await _context.SaveChangesAsync();
             await tx.CommitAsync();
 
+            // إرسال رسالة الترحيب بعد تأكيد الحفظ في قاعدة البيانات
+            var whatsAppSent = false;
+            if (!string.IsNullOrWhiteSpace(dto.Phone))
+            {
+                try
+                {
+                    // البوابة لو بطيئة ما تعطلش التسجيل (الـ HttpClient عليه timeout 15 ثانية)
+                    whatsAppSent = await _whatsAppService.SendWelcomeMessageAsync(
+                        phoneNumber: dto.Phone,
+                        fullName: fullName,
+                        cardNumber: cardNumber,
+                        isMinor: isMinor,
+                        tempPassword: tempPassword);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "فشل إرسال رسالة واتساب للمتدرب رقم الكارت {CardNumber}", cardNumber);
+                }
+            }
+
             return Ok(new
             {
                 TraineeId = trainee.Id,
                 message = "تم تسجيل المتدرب",
                 cardNumber,
                 userName = isMinor ? null : cardNumber,
-                tempPassword
+                tempPassword,
+                whatsAppSent
             });
         }
-
         // البحث بيستخدم في تسجيل الحضور اليدوي كمان
         // ===================== صورة العضو =====================
         private static readonly string[] PhotoExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
@@ -589,6 +610,7 @@ TrainingPlan = trainingPlan == null ? null : (object)new
             return Ok();
         }
         [HttpPost("me/exercises/{exerciseId}/complete")]
+        [SkipAudit]
         [Authorize(Roles = AppRoles.Trainee)]
         [SkipModuleCheck]
         public async Task<IActionResult> ToggleExerciseComplete(int exerciseId)
@@ -629,5 +651,6 @@ TrainingPlan = trainingPlan == null ? null : (object)new
             await _context.SaveChangesAsync();
             return Ok(new { completed = nowCompleted });
         }
+        
     }
 }

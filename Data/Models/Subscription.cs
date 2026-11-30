@@ -14,6 +14,11 @@ namespace gym.Data.Models
         public Trainee Trainee { get; set; } = null!;
         public Plan Plan { get; set; } = null!;
         public int? RemainingSessions { get; set; }
+
+        // العرض اللي اتطبق وقت الاشتراك (لو فيه) وقيمة الخصم من سعر الباقة
+        public int? OfferId { get; set; }
+        public PlanOffer? Offer { get; set; }
+        public decimal DiscountAmount { get; set; }
         public ICollection<Attendance> Attendance { get; set; } = new List<Attendance>();
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();
         public ICollection<SubscriptionFreeze> Freezes { get; set; } = new List<SubscriptionFreeze>();

@@ -32,6 +32,9 @@ namespace gym.Data
             public int DaysLeft { get; set; }
             // فلوس متبقية على الاشتراك الحالي
             public decimal Remaining { get; set; }
+            // سعر التجديد بعد العرض الشغال (لو فيه)
+            public decimal? OfferPrice { get; set; }
+            public string? OfferName { get; set; }
         }
 
         /// <summary>
@@ -66,7 +69,9 @@ namespace gym.Data
                 })
                 .ToListAsync();
 
-            return rows
+            var running = await OfferQueries.RunningOffersAsync(ctx, today);
+
+            var result = rows
                 .GroupBy(r => r.TraineeId)
                 .Select(g => g.OrderByDescending(r => r.Id).First())
                 .Select(r => new RenewalRow
@@ -85,6 +90,15 @@ namespace gym.Data
                 })
                 .OrderBy(r => r.DaysLeft)
                 .ToList();
+
+            foreach (var r in result)
+            {
+                var best = OfferQueries.Best(running, r.PlanId, r.PlanPrice);
+                if (best == null) continue;
+                r.OfferPrice = best.FinalPrice;
+                r.OfferName = best.Offer.Name;
+            }
+            return result;
         }
     }
 }

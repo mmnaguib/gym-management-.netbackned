@@ -22,7 +22,7 @@ namespace gym.Controllers
         }
 
         private string CurrentStaffName =>
-            User.FindFirst("fullName")?.Value ?? User.Identity?.Name ?? "";
+            User.StaffName();
 
         private async Task<(bool allowed, string? reason)> CheckGenderScheduleAsync(byte gender, DateTime now)
         {
@@ -44,6 +44,13 @@ namespace gym.Controllers
             }
             return (false, "مش معاد الجيم بتاعك دلوقتي — راجع جدول المواعيد");
         }
+        // يوم الإجازة الأسبوعية أو إجازة رسمية/أخرى من الإعدادات → مفيش تسجيل حضور
+        private async Task<string?> ClosedTodayReasonAsync()
+        {
+            var cal = await GymCalendar.LoadAsync(_context);
+            return cal.ClosedReason(AppClock.TodayDate);
+        }
+
         private bool CanManage =>
             string.Equals(User.FindFirst("staffType")?.Value, StaffType.Manager.ToString(), StringComparison.OrdinalIgnoreCase);
 
@@ -56,6 +63,9 @@ namespace gym.Controllers
                     .ThenInclude(s => s.Plan)
                 .FirstOrDefaultAsync(t => t.CardNumber == dto.CardNumber);
             if (trainee == null) return NotFound("كارت غير معروف");
+            var closedReason = await ClosedTodayReasonAsync();
+            if (closedReason != null) return BadRequest(new { message = $"الجيم مقفول النهاردة ({closedReason})" });
+
             var (allowed, reason) = await CheckGenderScheduleAsync(trainee.Gender, AppClock.Now);
             if (!allowed) return BadRequest(new { message = reason });
 
@@ -102,7 +112,7 @@ namespace gym.Controllers
                 trainee.PhotoUrl,
                 PlanName = sub?.Plan.Name ?? "",
                 EndDate = sub?.EndDate,
-                RemainingSessions = sub.TotalSessions,
+                RemainingSessions = sub.RemainingSessions,
                 Status = status
             });
         }
@@ -115,6 +125,9 @@ namespace gym.Controllers
                         .ThenInclude(s => s.Plan)
                     .FirstOrDefaultAsync(t => t.Id == dto.TraineeId); 
             if (trainee == null) return NotFound("Trainee not found");
+            var closedReason = await ClosedTodayReasonAsync();
+            if (closedReason != null) return BadRequest(new { message = $"الجيم مقفول النهاردة ({closedReason})" });
+
             var (allowed, reason) = await CheckGenderScheduleAsync(trainee.Gender, AppClock.Now);
             if (!allowed) return BadRequest(new { message = reason });
 

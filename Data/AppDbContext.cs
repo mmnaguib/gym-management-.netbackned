@@ -52,6 +52,13 @@ namespace gym.Data
         public DbSet<RefundItem> RefundItems => Set<RefundItem>();
         public DbSet<SubscriptionFreeze> SubscriptionFreezes => Set<SubscriptionFreeze>();
         public DbSet<MemberFollowUp> MemberFollowUps => Set<MemberFollowUp>();
+        public DbSet<PlanOffer> PlanOffers => Set<PlanOffer>();
+        public DbSet<SubscriptionPlanChange> SubscriptionPlanChanges => Set<SubscriptionPlanChange>();
+        public DbSet<Lead> Leads => Set<Lead>();
+        public DbSet<LeadActivity> LeadActivities => Set<LeadActivity>();
+
+        /// <summary>اتكتب سجل عمليات في الطلب ده؟ (عشان الفلتر العام ما يكررهوش)</summary>
+        public bool AuditWritten { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -184,6 +191,64 @@ namespace gym.Data
                 e.HasOne(x => x.Payment).WithMany().HasForeignKey(x => x.PaymentId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(x => x.ProductSale).WithMany().HasForeignKey(x => x.ProductSaleId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(x => x.CashShift).WithMany().HasForeignKey(x => x.CashShiftId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ===== مصروف من الدرج =====
+            modelBuilder.Entity<Expense>().Property(e => e.PaymentMethod).HasMaxLength(30);
+            modelBuilder.Entity<Expense>()
+                .HasOne(e => e.CashShift).WithMany().HasForeignKey(e => e.CashShiftId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== العروض وتغيير الباقة =====
+            modelBuilder.Entity<PlanOffer>(e =>
+            {
+                e.Property(x => x.Name).HasMaxLength(100);
+                e.Property(x => x.DiscountType).HasMaxLength(10);
+                e.Property(x => x.Value).HasPrecision(18, 2);
+                e.Property(x => x.StaffName).HasMaxLength(200);
+                e.HasOne(x => x.Plan).WithMany().HasForeignKey(x => x.PlanId).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(x => new { x.StartDate, x.EndDate });
+            });
+            modelBuilder.Entity<Subscription>().Property(s => s.DiscountAmount).HasPrecision(18, 2);
+            modelBuilder.Entity<Subscription>()
+                .HasOne(s => s.Offer).WithMany().HasForeignKey(s => s.OfferId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<SubscriptionPlanChange>(e =>
+            {
+                e.Property(x => x.Type).HasMaxLength(20);
+                e.Property(x => x.OldPrice).HasPrecision(18, 2);
+                e.Property(x => x.NewPrice).HasPrecision(18, 2);
+                e.Property(x => x.Notes).HasMaxLength(300);
+                e.Property(x => x.StaffName).HasMaxLength(200);
+                e.HasOne(x => x.Subscription).WithMany().HasForeignKey(x => x.SubscriptionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ===== مدة الباقة =====
+            modelBuilder.Entity<Plan>().Property(p => p.DurationUnit).HasMaxLength(10);
+
+            // ===== العملاء المحتملين =====
+            modelBuilder.Entity<Lead>(e =>
+            {
+                e.Property(x => x.Name).HasMaxLength(100);
+                e.Property(x => x.Phone).HasMaxLength(20);
+                e.Property(x => x.Source).HasMaxLength(20);
+                e.Property(x => x.Status).HasMaxLength(20);
+                e.Property(x => x.Notes).HasMaxLength(500);
+                e.Property(x => x.LostReason).HasMaxLength(200);
+                e.Property(x => x.StaffName).HasMaxLength(200);
+                e.HasOne(x => x.InterestedPlan).WithMany().HasForeignKey(x => x.InterestedPlanId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(x => x.Phone);
+                e.HasIndex(x => new { x.Status, x.NextFollowUp });
+            });
+            modelBuilder.Entity<LeadActivity>(e =>
+            {
+                e.Property(x => x.Type).HasMaxLength(20);
+                e.Property(x => x.Note).HasMaxLength(500);
+                e.Property(x => x.StaffName).HasMaxLength(200);
+                e.HasOne(x => x.Lead).WithMany(l => l.Activities).HasForeignKey(x => x.LeadId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<RefundItem>(e =>

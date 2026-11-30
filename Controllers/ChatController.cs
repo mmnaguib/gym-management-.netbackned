@@ -11,6 +11,7 @@ namespace gym.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
+    [SkipAudit] // رسايل الشات مش عمليات إدارية
     public class ChatController : ControllerBase
     {
         private const int MaxBodyLength = 2000;
@@ -38,8 +39,7 @@ namespace gym.Controllers
 
         private string CurrentName()
         {
-            var full = User.FindFirst("fullName")?.Value;
-            return string.IsNullOrWhiteSpace(full) ? (User.FindFirst("name")?.Value ?? "") : full;
+            return User.StaffName();
         }
 
         private bool IsParticipant(Conversation c)

@@ -366,3 +366,12 @@ D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\dotnet-tools.json
 D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\web.config
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\compressed\hqr0cr8d7n-{0}-6crrn0l38c-6crrn0l38c.gz
 D:\sources\Study\gym\gym\gym\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\appsettings.Development.local.json
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ClosedXML.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ClosedXML.Parser.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\DocumentFormat.OpenXml.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\DocumentFormat.OpenXml.Framework.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\ExcelNumberFormat.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\RBush.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\SixLabors.Fonts.dll
+D:\sources\Study\gym\gym\gym\bin\Debug\net10.0\System.IO.Packaging.dll
