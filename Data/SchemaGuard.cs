@@ -126,7 +126,7 @@ namespace gym.Data
                     CREATE INDEX [IX_Leads_Status_NextFollowUp] ON [Leads]([Status],[NextFollowUp]);",
             }),
 
-            (MachinePublicFieldsMigration.Id, MachinePublicFieldsMigration.Sql),
+            //(MachinePublicFieldsMigration.Id, MachinePublicFieldsMigration.Sql),
         };
 
         public static async Task EnsureAsync(AppDbContext context, ILogger logger)
