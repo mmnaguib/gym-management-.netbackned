@@ -164,7 +164,11 @@ namespace gym.Controllers
             }
 
             staff.IsActive = !staff.IsActive;
+            // إيقاف الموظف لازم يمنع دخوله فعلًا: تسجيل الدخول بيفحص حساب المستخدم نفسه
+            if (staff.User != null) staff.User.IsActive = staff.IsActive;
             await _context.SaveChangesAsync();
+            // الجلسة المفتوحة عنده تتقفل فورًا (مش بعد ما التوكن ينتهي)
+            if (staff.User != null) gym.Services.SessionValidator.Invalidate(HttpContext, staff.User.Id);
 
             var message = staff.IsActive ? "تم تفعيل الموظف" : "تم إيقاف الموظف";
 

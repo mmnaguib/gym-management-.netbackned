@@ -1125,9 +1125,20 @@ namespace gym.Migrations
                     b.Property<DateOnly>("DateOfPurchase")
                         .HasColumnType("date");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShowOnPublicPage")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 

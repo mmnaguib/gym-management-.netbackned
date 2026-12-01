@@ -1,7 +1,9 @@
 ﻿using gym.Data;
 using gym.Data.Models;
 using gym.Eums;
-using System.Collections.Concurrent;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Caching.Memory;
+using gym.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,10 +17,30 @@ namespace gym.Controllers
     public class PublicController : ControllerBase
     {
         private readonly AppDbContext _context;
-        public PublicController(AppDbContext context) => _context = context;
+        private readonly IMemoryCache _cache;
+        private readonly ITenantContext _tenant;
+        public PublicController(AppDbContext context, IMemoryCache cache, ITenantContext tenant)
+        {
+            _context = context;
+            _cache = cache;
+            _tenant = tenant;
+        }
 
+        // الصفحة العامة بتتفتح كتير (إعلانات/واتساب) وفيها ~8 queries →
+        // بنخزن النتيجة 30 ثانية لكل جيم (أي تعديل في الباقات/الإعدادات بيظهر خلال نص دقيقة)
         [HttpGet("gym")]
         public async Task<IActionResult> GetGym()
+        {
+            var cacheKey = $"public-gym:{_tenant.Current?.Key ?? "default"}";
+            if (_cache.TryGetValue(cacheKey, out object? cached) && cached != null)
+                return Ok(cached);
+
+            var result = await BuildGymAsync();
+            _cache.Set(cacheKey, result, TimeSpan.FromSeconds(30));
+            return Ok(result);
+        }
+
+        private async Task<object> BuildGymAsync()
         {
             var s = await _context.Settings.AsNoTracking().ToDictionaryAsync(x => x.Key, x => x.Value);
             string? Get(string key) => s.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : null;
@@ -63,10 +85,17 @@ namespace gym.Controllers
                 .ToListAsync();
             var calendar = await GymCalendar.LoadAsync(_context);
 
+            // الأجهزة اللي الأدمن اختار تظهر (الصورة والوصف اختياريين)
+            var machines = await _context.Machines.AsNoTracking()
+                .Where(m => m.ShowOnPublicPage)
+                .OrderBy(m => m.ImageUrl == null).ThenBy(m => m.Name)
+                .Select(m => new { m.Id, m.Name, m.Brand, m.Description, m.ImageUrl })
+                .ToListAsync();
+
             var activeMembers = await _context.Trainees.CountAsync(t =>
                 t.IsActive && t.Subscriptions.Any(x => x.StartDate <= today && x.EndDate >= today));
 
-            return Ok(new
+            return new
             {
                 GymName = Get(SettingKeys.GymName),
                 GymAddress = Get(SettingKeys.GymAddress),
@@ -80,6 +109,7 @@ namespace gym.Controllers
                 InstagramUrl = Get(SettingKeys.InstagramUrl),
                 Plans = plans,
                 Captains = captains,
+                Machines = machines,
                 Schedule = slots,
                 WeeklyOffDays = calendar.WeeklyOff.Select(d => (int)d).OrderBy(d => d),
                 UpcomingHolidays = calendar.Holidays
@@ -89,7 +119,7 @@ namespace gym.Controllers
                 ClosedToday = calendar.ClosedReason(today),
                 // بنعرض العدد بس لو كبير كفاية يبقى دليل ثقة
                 ActiveMembers = activeMembers >= 20 ? activeMembers : (int?)null,
-            });
+            };
         }
 
         public class PublicLeadDto
@@ -103,25 +133,14 @@ namespace gym.Controllers
             public string? Website { get; set; }  // فخ للبوتات (لازم يفضل فاضي)
         }
 
-        // حد بسيط: 5 طلبات في الساعة لكل IP
-        private static readonly ConcurrentDictionary<string, List<DateTime>> LeadHits = new();
-
         // POST api/Public/lead — فورم "احجز حصة تجريبية / كلمنا" في الصفحة العامة → عميل محتمل
+        // الحد: 5 طلبات في الساعة لكل عميل (سياسة "public-lead" في Program.cs).
+        // قبل كده الحد كان على IP السيرفر الوسيط (Vercel) فكان بيقفل الفورم على كل الناس بعد 5 طلبات.
         [HttpPost("lead")]
+        [EnableRateLimiting("public-lead")]
         public async Task<IActionResult> CreateLead([FromBody] PublicLeadDto dto)
         {
             if (!string.IsNullOrEmpty(dto.Website)) return Ok(new { message = "تم استلام طلبك" });
-
-            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-            var now = DateTime.UtcNow;
-            var hits = LeadHits.GetOrAdd(ip, _ => new List<DateTime>());
-            lock (hits)
-            {
-                hits.RemoveAll(t => t < now.AddHours(-1));
-                if (hits.Count >= 5)
-                    return StatusCode(429, new { message = "تم إرسال طلبات كثيرة — حاول لاحقًا أو راسلنا على واتساب" });
-                hits.Add(now);
-            }
 
             var name = dto.Name?.Trim() ?? "";
             var phone = LeadsController.NormalizePhone(dto.Phone);

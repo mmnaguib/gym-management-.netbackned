@@ -325,10 +325,11 @@ namespace gym.Controllers
 
         private static void DeletePhotoFile(string? url)
         {
-            // نمسح بس الصور اللي إحنا رافعينها في uploads/members
-            if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("/uploads/members/")) return;
-            var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot",
-                url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            // نمسح بس الصور اللي إحنا رافعينها في uploads/members (أو uploads/{gym}/members)
+            if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("/uploads/") || !url.Contains("/members/")) return;
+            var root = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
+            var path = Path.GetFullPath(Path.Combine(root, url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)));
+            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return; // حماية من ../
             try { if (System.IO.File.Exists(path)) System.IO.File.Delete(path); } catch { /* مش مهم */ }
         }
 
@@ -346,17 +347,17 @@ namespace gym.Controllers
 
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (string.IsNullOrEmpty(ext) && file.ContentType == "image/jpeg") ext = ".jpg";
-            if (!PhotoExtensions.Contains(ext) || !file.ContentType.StartsWith("image/"))
+            if (!PhotoExtensions.Contains(ext) || !file.ContentType.StartsWith("image/")
+                || !await gym.Services.ImageValidator.IsImageAsync(file))
                 return BadRequest(new { message = "الصورة لازم تكون JPG أو PNG أو WEBP" });
 
-            var folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "members");
-            Directory.CreateDirectory(folder);
+            var (folder, urlPrefix) = gym.Services.UploadPaths.For(HttpContext, "members");
             var fileName = $"{id}_{Guid.NewGuid():N}{ext}";
             await using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))
                 await file.CopyToAsync(stream);
 
             var old = trainee.PhotoUrl;
-            trainee.PhotoUrl = $"/uploads/members/{fileName}";
+            trainee.PhotoUrl = $"{urlPrefix}/{fileName}";
             await _context.SaveChangesAsync();
             DeletePhotoFile(old);
 

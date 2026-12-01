@@ -9,20 +9,32 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddJsonFile(
     $"appsettings.{builder.Environment.EnvironmentName}.local.json",
     optional: true, reloadOnChange: true);
+// ما نعلنش نوع السيرفر، وحد أقصى لحجم أي طلب (الصور/الإكسيل)
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+});
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
+    o.MultipartBodyLengthLimit = 10 * 1024 * 1024);
+
 builder.Services.Configure<WhatsAppOptions>(
     builder.Configuration.GetSection("WhatsApp"));
 
 builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>(c => c.Timeout = TimeSpan.FromSeconds(15));
-var connectionString =
-    builder.Configuration.GetConnectionString(
-        "DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "DefaultConnection is missing.");
+// جيم واحد: DefaultConnection. أكتر من جيم: قسم "Tenants" (شوف Services/Tenancy.cs و MULTI-GYM.md)
+if (!builder.Configuration.GetSection("Tenants").GetChildren().Any()
+    && string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
+    throw new InvalidOperationException("DefaultConnection is missing.");
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
@@ -36,10 +48,62 @@ var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException(
         "JWT audience is missing.");
 
-builder.Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(connectionString)
+// مفتاح قصير = سهل يتكسر بالتخمين
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
+
+// ===== أكتر من جيم: كل طلب بيكلم داتابيز الجيم بتاعه =====
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ITenantStore, ConfigTenantStore>();
+builder.Services.AddScoped<ITenantContext, TenantContext>();
+builder.Services.AddSingleton<TenantDatabaseInitializer>();
+
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+{
+    var tenant = sp.GetRequiredService<ITenantContext>().Current
+                 ?? sp.GetRequiredService<ITenantStore>().Default;
+    options.UseSqlServer(tenant.ConnectionString)
         // فرق بسيط بين الموديل والـ snapshot ما يوقفش تطبيق الـ migrations (بيتكتب تحذير بس)
-        .ConfigureWarnings(w => w.Log(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
+        .ConfigureWarnings(w => w.Log(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
+
+// ===== ضغط الردود (الـ JSON بيقل 70-85%) — أسرع بين السيرفر و Vercel =====
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+
+// ===== الحد من الطلبات (ضد تخمين الباسورد والسبام) =====
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = async (ctx, ct) =>
+    {
+        ctx.HttpContext.Response.ContentType = "application/json; charset=utf-8";
+        await ctx.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "طلبات كثيرة — استنى دقيقة وحاول تاني" }, ct);
+    };
+
+    // تسجيل الدخول: 10 محاولات في الدقيقة لكل IP (وفوقها قفل الحساب بعد 5 غلط من Identity)
+    o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
+        "login:" + ClientIp.Get(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+
+    // فورم الصفحة العامة: 5 في الساعة لكل IP
+    o.AddPolicy("public-lead", http => RateLimitPartition.GetFixedWindowLimiter(
+        "lead:" + ClientIp.Get(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
+
+    // حد عام واسع لأي طلب (يمنع إغراق السيرفر) — 600 طلب في الدقيقة لكل IP
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            "all:" + ClientIp.Get(http),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -112,6 +176,26 @@ builder.Services
                     ctx.Token = cookie;
                 }
                 return Task.CompletedTask;
+            },
+
+            // كل طلب: التوكن ده بتاع نفس الجيم؟ والحساب لسه نشط والباسورد ما اتغيرتش؟
+            OnTokenValidated = async ctx =>
+            {
+                var principal = ctx.Principal!;
+                var tenant = ctx.HttpContext.RequestServices.GetRequiredService<ITenantContext>().Current;
+                if (tenant == null) return; // مش طلب /api (مفيش endpoints محمية بره /api)
+                var tid = principal.FindFirst("tid")?.Value;
+                if (tid != null && !string.Equals(tid, tenant.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Fail("Token belongs to another gym.");
+                    return;
+                }
+
+                var userId = principal.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+                if (string.IsNullOrEmpty(userId)) { ctx.Fail("No subject."); return; }
+
+                if (!await SessionValidator.IsValidAsync(ctx.HttpContext, userId, principal.FindFirst("sst")?.Value))
+                    ctx.Fail("Session revoked.");
             }
         };
     });
@@ -123,7 +207,6 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(o => o.Filters.A
 // قفل الورديات تلقائي حسب الإعدادات
 builder.Services.AddHostedService<ShiftAutoCloseService>();
 
-builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
@@ -134,7 +217,33 @@ if (app.Environment.IsDevelopment())
     //app.UseSwaggerUI();
 }
 
+// هيدرز أمان على كل رد
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    if (ctx.Request.Path.StartsWithSegments("/api"))
+        h["Cache-Control"] = "no-store"; // بيانات العملاء والفلوس ما تتخزنش في أي cache
+    await next();
+});
+
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+
+app.UseResponseCompression();
 app.UseHttpsRedirection();
+
+// الصور المرفوعة: قبل الـ auth (مش محتاجاه) ومتخزنة في المتصفح 7 أيام (أسماءها فريدة)
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = c =>
+    {
+        c.Context.Response.Headers["Cache-Control"] = "public,max-age=604800";
+        c.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    }
+});
 // CORS: لو Cors:AllowedOrigins فيها عناوين (زي https://your-app.vercel.app) يبقى مسموح لها بس،
 // ولو فاضية يبقى مفتوح لأي موقع (الـ API بيعتمد على JWT في الهيدر مش كوكيز)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
@@ -150,77 +259,36 @@ app.UseCors(c =>
     c.AllowAnyHeader().AllowAnyMethod()
      .WithExposedHeaders("Content-Disposition"); // اسم ملف الإكسيل في التصدير
 });
+// تحديد الجيم + تجهيز داتابيزه (لازم قبل الـ authentication عشان التوكن يتراجع على الجيم الصح)
+app.UseMiddleware<TenantMiddleware>();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseStaticFiles();
 app.MapControllers();
 // الصفحة الرئيسية للـ API: بدل 404 لما حد يفتح الرابط من غير /api
 app.MapGet("/", () => Results.Ok(new { name = "Gym API", status = "running", time = DateTime.UtcNow }));
-// لو حصل خطأ وقت التشغيل (داتابيز/سيد) السيرفر ما يقعش بـ 500.30.
-// التفاصيل بتتكتب في logs/stdout دايمًا، وبتظهر في المتصفح بس في Development
-// أو لو Diagnostics:ShowStartupErrors=true (للتشخيص المؤقت).
-Exception? startupError = null;
-try
+// للـ ping (UptimeRobot / cron-job.org كل 5 دقايق) عشان السيرفر ما ينامش
+app.MapGet("/health", (ITenantStore store, TenantDatabaseInitializer init) => Results.Ok(new
 {
-using (var scope = app.Services.CreateScope())
+    status = "ok",
+    ready = store.All().All(t => init.IsReady(t.Key)),
+    time = DateTime.UtcNow
+}));
+// تجهيز داتابيز كل جيم (migrations + seed) في الخلفية — السيرفر بيبدأ يستقبل طلبات فورًا،
+// وأي طلب لجيم لسه بيتجهز بيستنى نفس المهمة (مش بيعيدها). لو فشلت، بتتعاد مع الطلب الجاي،
+// والتفاصيل بتتكتب في logs/stdout (وتظهر في الرد لو Diagnostics:ShowStartupErrors=true).
+app.Lifetime.ApplicationStarted.Register(() =>
 {
-    var sp = scope.ServiceProvider;
-
-    // إنشاء/تحديث جداول الداتابيز تلقائي (بيطبّق أي migration لسه ما اتطبقتش)
-    // آمن لو الجداول موجودة: EF بيشوف __EFMigrationsHistory ويطبّق الناقص بس.
-    // تقدر توقفه بـ Database__AutoMigrate=false لو حبيت تطبّق الـ SQL بإيدك.
-    if (app.Configuration.GetValue("Database:AutoMigrate", true))
+    var store = app.Services.GetRequiredService<ITenantStore>();
+    var init = app.Services.GetRequiredService<TenantDatabaseInitializer>();
+    foreach (var tenant in store.All().Where(t => t.IsActive))
     {
-        var db = sp.GetRequiredService<AppDbContext>();
-        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(3));
-        try
+        _ = Task.Run(async () =>
         {
-            await db.Database.MigrateAsync();
-        }
-        catch (Exception migrateEx)
-        {
-            // ما نقعش هنا — SchemaGuard تحت بيكمّل الجداول/الأعمدة الناقصة
-            Console.Error.WriteLine("MIGRATE WARNING: " + migrateEx.Message);
-        }
+            try { await init.EnsureAsync(tenant); }
+            catch (Exception ex) { Console.Error.WriteLine($"STARTUP ERROR (gym '{tenant.Key}'): {ex}"); }
+        });
     }
-
-    // ضمان إن جداول وأعمدة آخر تحديثات موجودة (حتى لو Migrate ما طبقهاش لأي سبب)
-    {
-        var db = sp.GetRequiredService<AppDbContext>();
-        var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("SchemaGuard");
-        await SchemaGuard.EnsureAsync(db, logger);
-    }
-
-    await DbSeeder.SeedRolesAsync(sp.GetRequiredService<RoleManager<IdentityRole>>());
-    await DbSeeder.MigratePermissionKeysAsync(sp.GetRequiredService<AppDbContext>());
-    // توحيد التوقيت: تحويل التواريخ القديمة اللي اتسجلت UTC (مرة واحدة)
-    await DbSeeder.ConvertUtcTimestampsToLocalAsync(sp.GetRequiredService<AppDbContext>());
-    // توحيد اسم الموظف في السجلات القديمة (مرة واحدة)
-    await DbSeeder.UnifyStaffNamesAsync(sp.GetRequiredService<AppDbContext>());
-    await DbSeeder.SeedAdminAsync(
-        sp.GetRequiredService<UserManager<ApplicationUser>>(),
-        sp.GetRequiredService<AppDbContext>(),
-        sp.GetRequiredService<IConfiguration>());
-}
-}
-catch (Exception ex)
-{
-    startupError = ex;
-    Console.Error.WriteLine("STARTUP ERROR: " + ex);
-}
-
-if (startupError != null)
-{
-    var showDetails = app.Environment.IsDevelopment()
-        || app.Configuration.GetValue("Diagnostics:ShowStartupErrors", false);
-    app.Run(async ctx =>
-    {
-        ctx.Response.StatusCode = 500;
-        ctx.Response.ContentType = "text/plain; charset=utf-8";
-        await ctx.Response.WriteAsync(showDetails
-            ? "STARTUP ERROR:\n\n" + startupError
-            : "Server startup failed. Check logs/stdout on the server.");
-    });
-}
+});
 
 app.Run();

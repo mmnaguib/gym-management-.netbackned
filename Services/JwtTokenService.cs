@@ -21,15 +21,18 @@ namespace gym.Services
         private readonly IConfiguration _configuration;
         private readonly AppDbContext _context;   // غيّر الاسم لاسم الـ DbContext عندك
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITenantContext _tenant;
 
         public JwtTokenService(
             IConfiguration configuration,
             AppDbContext context,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            ITenantContext tenant)
         {
             _configuration = configuration;
             _context = context;
             _userManager = userManager;
+            _tenant = tenant;
         }
 
         public async Task<string> CreateTokenAsync(ApplicationUser user)
@@ -72,7 +75,11 @@ namespace gym.Services
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new("name", user.UserName ?? string.Empty),
                 new("fullName", fullName),
-                new Claim("mustChangePassword", user.MustChangePassword.ToString())
+                new Claim("mustChangePassword", user.MustChangePassword.ToString()),
+                // الجيم اللي التوكن اتعمل له — مينفعش يتستخدم مع جيم تاني
+                new Claim("tid", _tenant.Current?.Key ?? "default"),
+                // لو الباسورد اتغيرت الـ stamp بيتغير → التوكنات القديمة تتلغي
+                new Claim("sst", user.SecurityStamp ?? string.Empty)
             };
 
             foreach (var r in roles)

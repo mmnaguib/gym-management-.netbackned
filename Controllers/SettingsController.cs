@@ -82,28 +82,20 @@ namespace gym.Controllers
             });
         }
         [HttpPost("upload-logo")]
+        [RequestSizeLimit(3 * 1024 * 1024)]
         public async Task<IActionResult> UploadLogo(IFormFile file)
         {
             if (file == null || file.Length == 0)
                 return BadRequest("Please select an image");
 
-            // Validate image extension
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-
-            var extension = Path.GetExtension(file.FileName).ToLower();
-
-            if (!allowedExtensions.Contains(extension))
+            // الامتداد + محتوى الملف نفسه لازم يكون صورة (مش ملف متغير اسمه .png)
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (extension == ".jpeg") extension = ".jpg";
+            if (!gym.Services.ImageValidator.Extensions.Contains(extension)
+                || !await gym.Services.ImageValidator.IsImageAsync(file))
                 return BadRequest("Invalid image format");
 
-            // Create uploads directory
-            var uploadsFolder = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "wwwroot",
-                "uploads"
-            );
-
-            if (!Directory.Exists(uploadsFolder))
-                Directory.CreateDirectory(uploadsFolder);
+            var (uploadsFolder, urlPrefix) = gym.Services.UploadPaths.For(HttpContext);
 
             // Generate unique file name
             var fileName = $"{Guid.NewGuid()}{extension}";
@@ -117,7 +109,7 @@ namespace gym.Controllers
             }
 
             // Save image path in database
-            var imageUrl = $"/uploads/{fileName}";
+            var imageUrl = $"{urlPrefix}/{fileName}";
 
             var setting = await _context.Settings
                 .FirstOrDefaultAsync(x => x.Key == SettingKeys.GymLogo);

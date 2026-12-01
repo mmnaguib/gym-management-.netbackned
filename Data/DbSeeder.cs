@@ -141,12 +141,16 @@ IF COL_LENGTH('{table}', '{column}') IS NOT NULL
 
     public static async Task SeedAdminAsync(
         UserManager<ApplicationUser> userManager,
-        AppDbContext context,          // غيّر الاسم لاسم الـ DbContext عندك
-        IConfiguration configuration)
+        AppDbContext context,
+        IConfiguration configuration,
+        gym.Services.TenantInfo? tenant = null)
     {
-        var userName = configuration["SeedAdmin:UserName"];
-        var email = configuration["SeedAdmin:Email"];
-        var password = configuration["SeedAdmin:Password"];
+        // كل جيم ممكن يبقى ليه بيانات أدمن خاصة بيه (Tenants:{gym}:AdminUserName ...)،
+        // ولو مش موجودة بتتاخد من SeedAdmin العامة
+        static string? Pick(string? a, string? b) => string.IsNullOrWhiteSpace(a) ? b : a;
+        var userName = Pick(tenant?.AdminUserName, configuration["SeedAdmin:UserName"]);
+        var email = Pick(tenant?.AdminEmail, configuration["SeedAdmin:Email"]);
+        var password = Pick(tenant?.AdminPassword, configuration["SeedAdmin:Password"]);
         var fullName = configuration["SeedAdmin:FullName"] ?? "System Administrator";
 
         if (string.IsNullOrWhiteSpace(userName) ||
@@ -165,7 +169,9 @@ IF COL_LENGTH('{table}', '{column}') IS NOT NULL
             {
                 UserName = userName,
                 Email = email,
-                EmailConfirmed = true
+                EmailConfirmed = true,
+                // الباسورد الأولى معروفة (من الإعدادات) → لازم تتغير أول دخول
+                MustChangePassword = true
             };
 
             var createResult = await userManager.CreateAsync(admin, password);
@@ -191,13 +197,11 @@ IF COL_LENGTH('{table}', '{column}') IS NOT NULL
                     $"Failed to reset admin password:{Environment.NewLine}{errors}");
             }
 
+            admin.MustChangePassword = true;
             await userManager.SetLockoutEndDateAsync(admin, null);
             await userManager.ResetAccessFailedCountAsync(admin);
-            if (!admin.IsActive)
-            {
-                admin.IsActive = true;
-                await userManager.UpdateAsync(admin);
-            }
+            admin.IsActive = true;
+            await userManager.UpdateAsync(admin);
         }
 
         // 2) الدور

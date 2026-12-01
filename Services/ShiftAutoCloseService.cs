@@ -12,11 +12,16 @@ namespace gym.Services
 
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<ShiftAutoCloseService> _logger;
+        private readonly TenantDatabaseInitializer _initializer;
+        private readonly ITenantStore _store;
 
-        public ShiftAutoCloseService(IServiceScopeFactory scopeFactory, ILogger<ShiftAutoCloseService> logger)
+        public ShiftAutoCloseService(IServiceScopeFactory scopeFactory, ILogger<ShiftAutoCloseService> logger,
+            TenantDatabaseInitializer initializer, ITenantStore store)
         {
+            _store = store;
             _scopeFactory = scopeFactory;
             _logger = logger;
+            _initializer = initializer;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -27,18 +32,25 @@ namespace gym.Services
             using var timer = new PeriodicTimer(Interval);
             do
             {
-                try
+                // كل جيم لوحده (لو جيم واحد وقع، الباقي يكمل عادي)
+                var tenants = _store.All().Where(t => t.IsActive && !t.IsExpired).ToList();
+                foreach (var tenant in tenants)
                 {
-                    using var scope = _scopeFactory.CreateScope();
-                    var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                    var closed = await ShiftQueries.AutoCloseOverdueAsync(ctx);
-                    if (closed > 0)
-                        _logger.LogInformation("Auto-closed {Count} cash shift(s)", closed);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    // ما نوقفش الخدمة بسبب خطأ مؤقت (الداتابيز مثلًا)
-                    _logger.LogError(ex, "Shift auto-close failed");
+                    try
+                    {
+                        await _initializer.EnsureAsync(tenant);
+                        using var scope = _scopeFactory.CreateScope();
+                        scope.ServiceProvider.GetRequiredService<ITenantContext>().Current = tenant;
+                        var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                        var closed = await ShiftQueries.AutoCloseOverdueAsync(ctx);
+                        if (closed > 0)
+                            _logger.LogInformation("Gym {Gym}: auto-closed {Count} cash shift(s)", tenant.Key, closed);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        // ما نوقفش الخدمة بسبب خطأ مؤقت (الداتابيز مثلًا)
+                        _logger.LogError(ex, "Shift auto-close failed for gym {Gym}", tenant.Key);
+                    }
                 }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));

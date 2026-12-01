@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -32,21 +33,21 @@ namespace gym.Controllers
             _jwtTokenService = jwtTokenService;
         }
         [HttpPost("login")]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login(
         [FromBody] LoginDto request)
         {
-            var user = await _userManager.FindByNameAsync(
-            request.Username);
-            if (user == null)
+            if (string.IsNullOrWhiteSpace(request?.Username) || string.IsNullOrEmpty(request.Password)
+                || request.Username.Length > 100 || request.Password.Length > 200)
             {
                 return Unauthorized(new { message = "اسم المستخدم أو كلمة المرور غير صحيحة." });
             }
-            if (!user.IsActive)
+
+            var user = await _userManager.FindByNameAsync(
+            request.Username.Trim());
+            if (user == null)
             {
-                return Unauthorized(new
-                {
-                    message = "هذا الحساب غير نشط."
-                });
+                return Unauthorized(new { message = "اسم المستخدم أو كلمة المرور غير صحيحة." });
             }
 
             var result =
@@ -71,6 +72,18 @@ namespace gym.Controllers
                 });
             }
 
+            // "الحساب غير نشط" بيظهر بس بعد الباسورد الصح — عشان محدش يعرف مين عنده حساب بالتخمين
+            if (!user.IsActive)
+            {
+                return Unauthorized(new
+                {
+                    message = "هذا الحساب غير نشط."
+                });
+            }
+
+            user.LastLoginAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+
             var token =
             await _jwtTokenService.CreateTokenAsync(user);
 
@@ -89,13 +102,17 @@ namespace gym.Controllers
 
         public const string CookieName = "gym_auth";
 
+        // في الإنتاج الكوكي دايمًا Secure (بيتبعت على HTTPS بس) حتى لو السيرفر ورا proxy
+        private bool UseSecureCookie =>
+            Request.IsHttps || !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment();
+
         private object SetAuthCookie(string token)
         {
             var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
             Response.Cookies.Append(CookieName, token, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = UseSecureCookie,
                 // الواجهة بتكلم الـ API من نفس الدومين (proxy) → Lax كفاية وبتمنع الـ CSRF من مواقع تانية
                 SameSite = SameSiteMode.Lax,
                 Path = "/",
@@ -137,7 +154,7 @@ namespace gym.Controllers
             Response.Cookies.Delete(CookieName, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = UseSecureCookie,
                 SameSite = SameSiteMode.Lax,
                 Path = "/"
             });
@@ -146,7 +163,7 @@ namespace gym.Controllers
         public class ChangePasswordDto
         {
             [Required] public string CurrentPassword { get; set; } = "";
-            [Required, MinLength(6)] public string NewPassword { get; set; } = "";
+            [Required, MinLength(8), MaxLength(200)] public string NewPassword { get; set; } = "";
         }
 
         [HttpPost("change-password")]
@@ -166,6 +183,7 @@ namespace gym.Controllers
 
             user.MustChangePassword = false;
             await _userManager.UpdateAsync(user);
+            SessionValidator.Invalidate(HttpContext, user.Id);
 
             // توكن جديد (من غير "لازم يغيّر كلمة السر")
             var token = await _jwtTokenService.CreateTokenAsync(user);

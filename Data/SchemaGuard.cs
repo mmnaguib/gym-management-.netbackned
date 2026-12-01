@@ -125,12 +125,19 @@ namespace gym.Data
                 @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Leads_Status_NextFollowUp' AND object_id = OBJECT_ID('Leads'))
                     CREATE INDEX [IX_Leads_Status_NextFollowUp] ON [Leads]([Status],[NextFollowUp]);",
             }),
+
+            (MachinePublicFieldsMigration.Id, MachinePublicFieldsMigration.Sql),
         };
 
         public static async Task EnsureAsync(AppDbContext context, ILogger logger)
         {
+            // query واحدة: الخطوات اللي اتسجلت قبل كده بنتخطاها (بدل ~30 جملة SQL مع كل تشغيل)
+            var applied = new HashSet<string>(await context.Database.GetAppliedMigrationsAsync());
+
             foreach (var (id, statements) in Steps)
             {
+                if (applied.Contains(id)) continue;
+
                 foreach (var sql in statements)
                 {
 #pragma warning disable EF1002 // SQL ثابت من الكود
